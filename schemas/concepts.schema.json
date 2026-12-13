@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "concepts",
+  "description": "Step 3: concepts = persona + insight + angle + proof. Max per persona from settings.",
+  "x-state-file": "state/concepts.json",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "concept_id",
+      "persona_id",
+      "persona_name",
+      "persona_quote_ids",
+      "insight_id",
+      "angle",
+      "concept_name",
+      "proof_id",
+      "claim_ids",
+      "awareness",
+      "asci_check",
+      "status",
+      "source_tags"
+    ],
+    "properties": {
+      "concept_id": {
+        "type": "string",
+        "pattern": "^CN\\d{2,}$"
+      },
+      "persona_id": {
+        "type": "string",
+        "pattern": "^P\\d{2,}$"
+      },
+      "persona_name": {
+        "type": "string"
+      },
+      "persona_quote_ids": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^Q\\d{3,}$"
+        }
+      },
+      "insight_id": {
+        "type": "string",
+        "pattern": "^I\\d{2,}$"
+      },
+      "angle": {
+        "type": "string",
+        "minLength": 1
+      },
+      "concept_name": {
+        "type": "object",
+        "description": "The concept in one line: Persona + Angle + Visual proof (with its format), short labels, e.g. 'Mumbai commuter + Sticky humidity angle + Tissue-test demo video'",
+        "required": [
+          "persona",
+          "angle",
+          "visual_proof"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "persona": {
+            "type": "string",
+            "minLength": 1
+          },
+          "angle": {
+            "type": "string",
+            "minLength": 1
+          },
+          "visual_proof": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "proof_id": {
+        "type": "string",
+        "pattern": "^PR\\d{2,}$",
+        "description": "The visual proof the idea is built around; a filmable demo may be planned (not yet filmed)"
+      },
+      "claim_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^AC\\d{2,}$"
+        }
+      },
+      "awareness": {
+        "enum": [
+          "UN",
+          "PA",
+          "SA",
+          "PRA",
+          "MA"
+        ]
+      },
+      "asci_check": {
+        "enum": [
+          "pass",
+          "fail",
+          "needs_review"
+        ]
+      },
+      "selected_final": {
+        "type": "boolean"
+      },
+      "status": {
+        "enum": [
+          "untested",
+          "testing",
+          "validated",
+          "invalidated",
+          "inconclusive"
+        ],
+        "default": "untested"
+      },
+      "source_tags": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^\\[(Q\\d{3,}|T\\d{2,}|C\\d{3,}|S\\d{2,}|AC\\d{2,}|PR\\d{2,}|LP\\d{2,}|I\\d{2,}|CN\\d{2,}|V\\d{3,}|B\\d{3,}|SC\\d{2,}|ASSUMPTION)\\]$"
+        }
+      },
+      "awareness_basis": {
+        "type": "string",
+        "description": "Counts behind the buyer stage, written by awareness.py"
+      },
+      "awareness_test": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "UN",
+          "PA",
+          "SA",
+          "PRA",
+          "MA",
+          null
+        ]
+      },
+      "opening_quote_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "test_opening_quote_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "support_proof_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^PR\\d{2,}$"
+        },
+        "description": "Extra proof shown alongside the visual proof (must be available)"
+      }
+    }
+  }
+}

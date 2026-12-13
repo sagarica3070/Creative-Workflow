@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "approvals",
+  "description": "Every human checkpoint decision, appended by scripts/record_approval.py. The latest record per checkpoint is the one in force. Agents read approved IDs only from here.",
+  "x-state-file": "state/<project>/approvals.json",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["checkpoint", "approved_ids", "rejected_ids", "notes", "timestamp"],
+    "properties": {
+      "checkpoint": {"enum": ["sources", "spot_check", "insights", "concepts", "briefs"]},
+      "approved_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+      "rejected_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+      "notes": {"type": "string"},
+      "result": {"enum": ["approved", "failed", "superseded"]},
+      "timestamp": {"type": "string", "minLength": 1}
+    }
+  }
+}

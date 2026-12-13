@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "briefs",
+  "description": "Step 5: finished creative briefs, one per ad_variant. hypothesis + success_metric feed Step 6.",
+  "x-state-file": "state/briefs.json",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "brief_id",
+      "ad_name",
+      "variant_id",
+      "concept_id",
+      "hypothesis",
+      "success_metric",
+      "min_spend",
+      "hook",
+      "script_or_layout",
+      "proof_shown",
+      "claim_ids",
+      "cta",
+      "landing_page_section_ids",
+      "asci_check",
+      "source_tags",
+      "single_minded_message"
+    ],
+    "properties": {
+      "brief_id": {
+        "type": "string",
+        "pattern": "^B\\d{3,}$"
+      },
+      "ad_name": {
+        "type": "string",
+        "pattern": "^[A-Z0-9]+_(UN|PA|SA|PRA|MA)_(STAT|DEMO|UGC|SBS|TEX)_CN\\d{2,}_V\\d{3,}$"
+      },
+      "variant_id": {
+        "type": "string",
+        "pattern": "^V\\d{3,}$"
+      },
+      "concept_id": {
+        "type": "string",
+        "pattern": "^CN\\d{2,}$"
+      },
+      "hypothesis": {
+        "type": "string",
+        "minLength": 1
+      },
+      "success_metric": {
+        "type": "object",
+        "required": [
+          "metric",
+          "target",
+          "currency"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "target": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
+      "min_spend": {
+        "type": "number",
+        "description": "target_cpa x settings.min_spend_cpa_multiplier, computed by script"
+      },
+      "hook": {
+        "type": "string"
+      },
+      "script_or_layout": {
+        "type": "string"
+      },
+      "proof_shown": {
+        "type": "string",
+        "pattern": "^PR\\d{2,}$"
+      },
+      "claim_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^AC\\d{2,}$"
+        }
+      },
+      "cta": {
+        "type": "string"
+      },
+      "landing_page_section_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^LP\\d{2,}$"
+        }
+      },
+      "asci_check": {
+        "enum": [
+          "pass",
+          "fail",
+          "needs_review"
+        ]
+      },
+      "status": {
+        "enum": [
+          "untested",
+          "testing",
+          "winner",
+          "loser",
+          "inconclusive"
+        ],
+        "default": "untested"
+      },
+      "source_tags": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^\\[(Q\\d{3,}|T\\d{2,}|C\\d{3,}|S\\d{2,}|AC\\d{2,}|PR\\d{2,}|LP\\d{2,}|I\\d{2,}|CN\\d{2,}|V\\d{3,}|B\\d{3,}|SC\\d{2,}|ASSUMPTION)\\]$"
+        }
+      },
+      "single_minded_message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The one thing this ad says: one sentence containing exactly one of the brief's claims word for word"
+      }
+    }
+  }
+}

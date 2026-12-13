@@ -1,0 +1,17 @@
+{
+  "_about": "Word-level ASCI screen for cosmetic/health ads. Script flags; a human or the verifier judges context. 'block' = fail, 'review' = needs_review unless the claim is substantiated in allowed_claims.",
+  "block": [
+    "cure", "cures", "cured", "treat", "treats", "treatment", "heal", "heals", "healing",
+    "remedy", "permanent", "permanently", "guaranteed", "guarantee", "100%", "miracle",
+    "no side effects", "zero side effects", "fairness", "fair skin", "whitening", "whiten",
+    "skin lightening", "lighten skin", "magic", "overnight results", "prescription strength",
+    "anti-ageing drug", "repairs dna", "eliminates wrinkles", "removes wrinkles", "removes acne"
+  ],
+  "review": [
+    "clinically proven", "clinically tested", "dermatologist", "dermatologically",
+    "doctor", "recommended by", "#1", "number one", "best", "instant", "instantly",
+    "visible results", "in 7 days", "in 14 days", "in 28 days", "% of users", "lab tested",
+    "safe for all", "suitable for all skin", "natural", "chemical-free", "toxin-free",
+    "better than", "compared to", "vs"
+  ]
+}

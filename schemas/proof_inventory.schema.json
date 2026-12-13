@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "proof_inventory",
+  "description": "Step 0: proof assets available. Cold start blocks review/stat proof; demo proof allowed.",
+  "x-state-file": "state/proof_inventory.json",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "proof_id",
+      "proof_type",
+      "description",
+      "available",
+      "cold_start_allowed",
+      "source_tags"
+    ],
+    "properties": {
+      "proof_id": {
+        "type": "string",
+        "pattern": "^PR\\d{2,}$"
+      },
+      "proof_type": {
+        "enum": [
+          "demo",
+          "review",
+          "statistic",
+          "certification",
+          "expert",
+          "ugc",
+          "before_after"
+        ]
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1
+      },
+      "available": {
+        "type": "boolean"
+      },
+      "cold_start_allowed": {
+        "type": "boolean"
+      },
+      "asset_location": {
+        "type": "string"
+      },
+      "source_tags": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^\\[(Q\\d{3,}|T\\d{2,}|C\\d{3,}|S\\d{2,}|AC\\d{2,}|PR\\d{2,}|LP\\d{2,}|I\\d{2,}|CN\\d{2,}|V\\d{3,}|B\\d{3,}|SC\\d{2,}|ASSUMPTION)\\]$"
+        }
+      }
+    }
+  }
+}

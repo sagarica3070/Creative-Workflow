@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "landing_page_snapshot",
+  "description": "Step 0: dated snapshot of landing page sections, to match ad promises to page.",
+  "x-state-file": "state/landing_page_snapshot.json",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "section_id",
+      "url",
+      "captured_date",
+      "section",
+      "content",
+      "source_tags"
+    ],
+    "properties": {
+      "section_id": {
+        "type": "string",
+        "pattern": "^LP\\d{2,}$"
+      },
+      "url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "captured_date": {
+        "type": "string",
+        "format": "date"
+      },
+      "section": {
+        "enum": [
+          "hero",
+          "benefits",
+          "ingredients",
+          "proof",
+          "pricing",
+          "faq",
+          "offer",
+          "other"
+        ]
+      },
+      "content": {
+        "type": "string"
+      },
+      "claim_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^AC\\d{2,}$"
+        }
+      },
+      "source_tags": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^\\[(Q\\d{3,}|T\\d{2,}|C\\d{3,}|S\\d{2,}|AC\\d{2,}|PR\\d{2,}|LP\\d{2,}|I\\d{2,}|CN\\d{2,}|V\\d{3,}|B\\d{3,}|SC\\d{2,}|ASSUMPTION)\\]$"
+        }
+      }
+    }
+  }
+}

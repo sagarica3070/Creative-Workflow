@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "allowed_claims",
+  "description": "Step 0: the only claims that may appear in ads and briefs. Matched by script.",
+  "x-state-file": "state/allowed_claims.json",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": ["claim_id","claim_text","claim_type","substantiation_fact_ids","asci_status"],
+    "properties": {"claim_id": {"type": "string", "pattern": "^AC\\d{2,}$"}, "claim_text": {"type": "string", "minLength": 1}, "claim_type": {"enum": ["cosmetic","functional","sensory","process","price","other"]}, "substantiation_fact_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^T\\d{2,}$"}}, "asci_status": {"enum": ["pass","needs_review","blocked"]}, "banned_variants": {"type": "array", "items": {"type": "string"}}}
+  }
+}

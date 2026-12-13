@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "insights",
+  "description": "Step 2: scored insights. Score thresholds from settings.insight_thresholds. status feeds Step 6.",
+  "x-state-file": "state/insights.json",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "insight_id",
+      "statement",
+      "tension",
+      "quote_ids",
+      "source_types",
+      "score",
+      "score_breakdown",
+      "decision",
+      "status",
+      "source_tags"
+    ],
+    "properties": {
+      "insight_id": {
+        "type": "string",
+        "pattern": "^I\\d{2,}$"
+      },
+      "statement": {
+        "type": "string",
+        "minLength": 1,
+        "description": "We believe [who] wants [desire], but [obstacle], because [reason]."
+      },
+      "quote_ids": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^Q\\d{3,}$"
+        }
+      },
+      "source_types": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string"
+        }
+      },
+      "score": {
+        "type": "number"
+      },
+      "score_breakdown": {
+        "type": "object"
+      },
+      "decision": {
+        "enum": [
+          "make_ads",
+          "test_one_concept",
+          "park"
+        ]
+      },
+      "status": {
+        "enum": [
+          "untested",
+          "testing",
+          "validated",
+          "invalidated",
+          "inconclusive"
+        ],
+        "default": "untested"
+      },
+      "competitor_coverage": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^C\\d{3,}$"
+        }
+      },
+      "source_tags": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^\\[(Q\\d{3,}|T\\d{2,}|C\\d{3,}|S\\d{2,}|AC\\d{2,}|PR\\d{2,}|LP\\d{2,}|I\\d{2,}|CN\\d{2,}|V\\d{3,}|B\\d{3,}|SC\\d{2,}|ASSUMPTION)\\]$"
+        }
+      },
+      "tension": {
+        "enum": [
+          "desire_vs_failed_attempt",
+          "belief_vs_product_truth",
+          "moment_vs_desire",
+          "words_vs_competitor_claims",
+          "objection_vs_proof"
+        ]
+      }
+    }
+  }
+}

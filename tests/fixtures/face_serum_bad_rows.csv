@@ -1,0 +1,6 @@
+quote_verbatim,platform,source_url,date,city,state,region_confidence,ingredients,intensity,thread_id
+"Missing a platform here.",,https://www.amazon.in/x,2026-01-01,,,,moment,2,
+"Wrong ingredient tag.",amazon,https://www.amazon.in/x,2026-01-01,,,,feeling,2,
+"From the future.",amazon,https://www.amazon.in/x,2027-05-01,,,,moment,2,
+"Intensity out of range.",amazon,https://www.amazon.in/x,2026-01-01,,,,moment,9,
+"Confidence without a place.",amazon,https://www.amazon.in/x,2026-01-01,,,confirmed,moment,2,

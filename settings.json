@@ -1,0 +1,193 @@
+{
+  "insight_thresholds": {
+    "make_ads": 18,
+    "test_one_concept": 13
+  },
+  "insight_rubric": {
+    "computed": [
+      "frequency",
+      "intensity"
+    ],
+    "judged": [
+      "purchase_relevance",
+      "product_fit",
+      "differentiation"
+    ],
+    "component_range": [
+      1,
+      5
+    ],
+    "max_score": 25,
+    "frequency_bands": [
+      3,
+      6,
+      11,
+      15
+    ],
+    "intensity_bands": [
+      1.4,
+      1.8,
+      2.2,
+      2.6
+    ],
+    "reject_product_fit_at": 1,
+    "require_recent_quote": true
+  },
+  "min_source_types_per_insight": 2,
+  "max_quotes_per_thread": 3,
+  "spot_check_sample_rate": 0.1,
+  "spot_check_max_error_rate": 0.2,
+  "competitor_winner_min_days": 60,
+  "research_refresh_weeks": 8,
+  "data_age_months": {
+    "hooks": 12,
+    "insights": 24
+  },
+  "min_quotes_per_persona": 5,
+  "max_concepts_per_persona": 2,
+  "default_final_concepts": [
+    3,
+    5
+  ],
+  "min_spend_cpa_multiplier": [
+    2,
+    3
+  ],
+  "scraping": {
+    "preferred_tool": "firecrawl_api",
+    "firecrawl_monthly_credits": 1000,
+    "test_run_results": 10,
+    "default_max_results": 200,
+    "sort": "most_recent"
+  },
+  "naming": {
+    "awareness": [
+      "UN",
+      "PA",
+      "SA",
+      "PRA",
+      "MA"
+    ],
+    "formats": [
+      "STAT",
+      "DEMO",
+      "UGC",
+      "SBS",
+      "TEX"
+    ]
+  },
+  "real_quote_formats": [
+    "UGC",
+    "TEX"
+  ],
+  "review_every_step": true,
+  "research_mix": {
+    "own_product_share": 0.15,
+    "competitor_brands": [
+      4,
+      5
+    ],
+    "competitor_price_band_inr": [
+      200,
+      600
+    ]
+  },
+  "collection": {
+    "competitor_stars": [
+      2,
+      4
+    ],
+    "credits": {
+      "flipkart_page": 5,
+      "reddit_thread": 2,
+      "page_scrape": 1,
+      "meta_ads_page": 9
+    },
+    "blocked_without_login": [
+      "amazon.in/product-reviews"
+    ],
+    "max_credits": {
+      "part_a": 80,
+      "part_b": 250,
+      "ads": 100
+    },
+    "min_useful_chars": 40,
+    "min_useful_rows_per_test": 3,
+    "ads_pages_per_brand": 2,
+    "ads_keep_pattern": "\\b(blush|blushes|blusher|cheeks?|flush)\\b",
+    "ads_min_relevant_share": 0.3,
+    "ads_other_products_pattern": "\\b(lip\\w*|lipstick|kajal|eyeliner|mascara|foundation|concealer|primer|compact|cushion|setting spray|fixer|nail\\w*)\\b"
+  },
+  "evidence_gate": {
+    "_why": "Step 2 needs enough recent, distinct people to tell a real pattern from a few loud voices. Checked by scripts/evidence_check.py before the spot-check checkpoint; below it, top up Step 1 instead of starting Step 2.",
+    "min_recent_usable_quotes": 60,
+    "min_unique_users": 40,
+    "min_source_types": 2,
+    "flag_source_below": 3
+  },
+  "verifier_max_retries": 2,
+  "changed_behaviour_pattern": "\\b(started using (it|them|this|that) as|(now )?using (it|them) as an? \\w+|stopped using|switched (to|from|back)|went back to|gave up on|returned (it|them)|threw (it|them) (away|out)|decluttered|got rid of|gave (it|them) away|(use|using|used) (it|that|them|this|lipstick|a lipstick|my \\w+) as an? \\w+|\\w+ works? (great|well|perfectly|better) as an? (cream |liquid |powder )?blush|(didn'?t|did not|won'?t|will not|never) (purchase|buy|repurchase) (it|them|this|that) again|stopped buying|no longer (buy|use)|tried (\\w+ ){0,4}(\\d|two|three|four|several|many|multiple|different|other) (\\w+ ){0,3}(brands|products|powders|blushes|primers|setting sprays|ones)|(usually|always) (mix|add|put on|layer|set|apply) (them|it|a|some|setting|with))\\b",
+  "_changed_behaviour_why": "Past-tense behaviour change means intensity 3 by the workflow definition; precheck flags lower scores.",
+  "intensity_max_disagreement_share": 0.05,
+  "_intensity_disagreement_why": "Two careful judges differ on a few borderline intensity calls; beyond 5% of quotes it is a tagging problem, below it a reviewer note. Stops endless fix rounds on judgment.",
+  "region_claim_min_share": 0.5,
+  "_region_claim_why": "Only confirmed or inferred quotes count toward region claims (CLAUDE.md); a region word needs at least this share of its quotes region-known.",
+  "product_type_terms": [
+    "lipstick",
+    "lip balm",
+    "lip gloss",
+    "gloss",
+    "lip tint",
+    "lip oil",
+    "liner",
+    "foundation",
+    "concealer",
+    "primer",
+    "setting powder",
+    "setting spray",
+    "powder blush",
+    "cream blush",
+    "liquid blush",
+    "stick blush",
+    "highlighter",
+    "bronzer",
+    "contour",
+    "moisturiser",
+    "moisturizer",
+    "sunscreen",
+    "serum",
+    "kajal",
+    "eyeshadow"
+  ],
+  "product_type_terms_why": "A product named next to a quote must be named in that quote (a 'lip balm' quote must not become 'lipstick'). precheck faithful_wording.",
+  "awareness_min_share": 0.5,
+  "awareness_min_share_why": "Buyer stage is counted from persona quotes (scripts/awareness.py). Below this share the persona is mixed: use the less aware stage and test the other in Step 4.",
+  "hooks_per_script": [
+    2,
+    3
+  ],
+  "hooks_per_script_why": "One film body, 2-3 alternative openings (H1-H3): film once, test openings cheaply.",
+  "hook_seconds": 3,
+  "script_max_seconds": 30,
+  "script_max_seconds_why": "Short-form ad length; the hook takes the first hook_seconds.",
+  "single_minded_max_words": 15,
+  "single_minded_max_words_why": "One sentence a creator can repeat; it holds exactly one approved claim.",
+  "concept_name_max_words": 6,
+  "concept_name_max_words_why": "Each part of a concept's one-line name (persona, angle, visual proof) stays short enough to say aloud; detail lives in the concept's rows.",
+  "hedge_words": [
+    "sometimes",
+    "occasionally",
+    "often",
+    "usually",
+    "maybe",
+    "might",
+    "kinda",
+    "kind of",
+    "a bit",
+    "slightly",
+    "at times",
+    "rarely",
+    "almost"
+  ],
+  "hedge_words_why": "A script line built on a customer quote keeps the quote's qualifiers; dropping them overstates what the customer said."
+}

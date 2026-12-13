@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "source_plan",
+  "description": "Step 1 Part A: proposed research sources, approved at checkpoint 'sources'.",
+  "x-state-file": "state/<project>/source_plan.json",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "source_id",
+      "source_type",
+      "target",
+      "reason",
+      "est_results",
+      "est_credits",
+      "source_tags"
+    ],
+    "properties": {
+      "source_id": {
+        "type": "string",
+        "pattern": "^S\\d{2,}$"
+      },
+      "source_type": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target": {
+        "type": "string",
+        "minLength": 1,
+        "description": "URL or search query"
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1
+      },
+      "est_results": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "est_credits": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "source_tags": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^\\[(Q\\d{3,}|T\\d{2,}|C\\d{3,}|S\\d{2,}|AC\\d{2,}|PR\\d{2,}|LP\\d{2,}|I\\d{2,}|CN\\d{2,}|V\\d{3,}|B\\d{3,}|SC\\d{2,}|ASSUMPTION)\\]$"
+        }
+      },
+      "collect": {
+        "type": "array",
+        "minItems": 1,
+        "description": "Jobs run by scripts/collect.py; each was test-collected in Part A.",
+        "items": {
+          "type": "object",
+          "required": [
+            "method"
+          ],
+          "properties": {
+            "method": {
+              "enum": [
+                "flipkart_reviews",
+                "reddit_comments",
+                "page"
+              ]
+            },
+            "product_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{16}$"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "sort": {
+              "enum": [
+                "MOST_RECENT",
+                "NEGATIVE_FIRST",
+                "MOST_HELPFUL",
+                "POSITIVE_FIRST"
+              ]
+            },
+            "pages": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "parser": {
+              "enum": [
+                "nykaa",
+                "paragraphs"
+              ]
+            },
+            "platform": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "test_result": {
+        "type": "string",
+        "description": "What the Part A test collection returned."
+      }
+    }
+  }
+}

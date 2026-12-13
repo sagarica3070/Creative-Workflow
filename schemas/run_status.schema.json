@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "run_status",
+  "description": "Where a project's run stands. Written only by scripts/record_approval.py.",
+  "x-state-file": "state/<project>/run_status.json",
+  "type": "object",
+  "required": ["project", "current_step", "steps", "updated_at"],
+  "properties": {
+    "project": {"type": "string", "minLength": 1},
+    "current_step": {"enum": ["step0", "step1a", "step1b", "step2", "step3", "step4", "step5", "done"]},
+    "steps": {
+      "type": "object",
+      "required": ["step0", "step1a", "step1b", "step2", "step3", "step4", "step5"],
+      "properties": {
+        "step0": {"$ref": "#/$defs/status"}, "step1a": {"$ref": "#/$defs/status"}, "step1b": {"$ref": "#/$defs/status"},
+        "step2": {"$ref": "#/$defs/status"}, "step3": {"$ref": "#/$defs/status"}, "step4": {"$ref": "#/$defs/status"},
+        "step5": {"$ref": "#/$defs/status"}
+      }
+    },
+    "verifier_retries": {"type": "object"},
+    "updated_at": {"type": "string", "minLength": 1}
+  },
+  "$defs": {"status": {"enum": ["not_started", "running", "awaiting_approval", "verifier_failed", "done"]}}
+}

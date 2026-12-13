@@ -1,0 +1,19 @@
+quote_verbatim,platform,source_url,date,city,state,region_confidence,ingredients,intensity,thread_id,author
+"My skin looked dull by 4pm every single day, no matter what I used.",amazon,https://www.amazon.in/product-reviews/TESTSERUM1,2026-09-14,Mumbai,Maharashtra,confirmed,moment,2,,
+I stopped wearing foundation after three weeks of using this serum.,amazon,https://www.amazon.in/product-reviews/TESTSERUM1,2026-10-02,Pune,Maharashtra,confirmed,words,3,,
+"The texture is watery and sinks in fast, no sticky feeling under sunscreen.",amazon,https://www.amazon.in/product-reviews/TESTSERUM1,2026-08-20,Bengaluru,Karnataka,inferred,words,1,,
+Honestly I was scared it would break me out like the last vitamin C one did.,amazon,https://www.amazon.in/product-reviews/TESTSERUM1,2026-07-11,,,,objection;belief,2,,
+Bought it because my sister's pigmentation marks faded and I wanted the same.,amazon,https://www.amazon.in/product-reviews/TESTSERUM1,2026-06-30,Jaipur,Rajasthan,confirmed,moment,1,,
+Pigmentation on my cheeks after pregnancy made me avoid photos.,nykaa,https://www.nykaa.com/test-serum/reviews,2026-05-18,Chennai,Tamil Nadu,confirmed,moment,3,,nykaa_user_1
+I want my skin to look even without needing filters.,nykaa,https://www.nykaa.com/test-serum/reviews,2026-04-02,Hyderabad,Telangana,confirmed,desire,2,,nykaa_user_1
+Pigmentation on my cheeks after pregnancy made me avoid photos.,nykaa,https://www.nykaa.com/test-serum/reviews,2026-05-19,Chennai,Tamil Nadu,confirmed,moment,3,,
+"Price is high for 30ml, I’m not sure it lasts a month.",nykaa,https://www.nykaa.com/test-serum/reviews,2025-08-10,Kolkata,West Bengal,inferred,objection,1,,
+"Tried four serums for dark spots, none did anything visible in two months.",reddit,https://www.reddit.com/r/IndianSkincareAddicts/comments/test01,2026-03-15,Delhi,Delhi,inferred,failed_attempt,2,test01,
+What finally worked for me was being consistent with one serum and sunscreen daily.,reddit,https://www.reddit.com/r/IndianSkincareAddicts/comments/test01,2026-03-16,,,,words,1,test01,
+Humidity in Chennai makes every serum feel greasy on me.,reddit,https://www.reddit.com/r/IndianSkincareAddicts/comments/test01,2026-02-01,Chennai,Tamil Nadu,confirmed,objection,2,test01,
+I just want one product that I don't have to research for hours.,reddit,https://www.reddit.com/r/IndianSkincareAddicts/comments/test01,2024-06-01,,,,desire,1,test01,
+Dull skin was the first thing my office colleagues noticed after Diwali late nights.,youtube,https://www.youtube.com/watch?v=TESTVIDEO01,2026-11-05,Gurugram,Haryana,confirmed,moment,2,,
+I tried this serum in California and my skin glowed.,youtube,https://www.youtube.com/watch?v=TESTVIDEO01,2026-10-10,Los Angeles,California,confirmed,words,1,,
+This serum removed all my dark spots in a week.,youtube,https://www.youtube.com/watch?v=TESTVIDEO01,2026-09-01,Lucknow,Uttar Pradesh,confirmed,words,3,,
+Glow without makeup is all I want for my wedding.,instagram,https://www.instagram.com/p/TESTPOST01,2026-11-20,Ahmedabad,Gujarat,confirmed,desire,3,,
+"My skin looks dull by 4pm every single day, no matter what I used.",amazon,https://www.amazon.in/product-reviews/TESTSERUM1,2026-09-20,Mumbai,Maharashtra,confirmed,moment,2,,

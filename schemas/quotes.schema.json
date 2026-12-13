@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "quotes",
+  "description": "Step 1: verbatim customer quotes. Verified, deduped and aged by scripts.",
+  "x-state-file": "state/quotes.json",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "quote_id",
+      "quote_verbatim",
+      "platform",
+      "source_url",
+      "date",
+      "age_band",
+      "city",
+      "state",
+      "region_confidence",
+      "ingredients",
+      "intensity",
+      "flags"
+    ],
+    "properties": {
+      "quote_id": {
+        "type": "string",
+        "pattern": "^Q\\d{3,}$"
+      },
+      "quote_verbatim": {
+        "type": "string",
+        "minLength": 1
+      },
+      "platform": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source_type": {
+        "type": "string"
+      },
+      "source_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "thread_id": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "age_band": {
+        "enum": [
+          "hooks_ok",
+          "insights_only",
+          "stale",
+          "unknown"
+        ],
+        "description": "hooks_ok under 12 months, insights_only 12-24 months, stale over 24 months (supporting evidence only)."
+      },
+      "city": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "state": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "region_confidence": {
+        "enum": [
+          "confirmed",
+          "inferred",
+          "unknown"
+        ]
+      },
+      "intensity": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3,
+        "description": "1 passing mention, 2 clear frustration, 3 changed behaviour or strong emotion."
+      },
+      "flags": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "unverified",
+            "duplicate",
+            "over_thread_cap",
+            "off_region",
+            "stale",
+            "possible_incentivised",
+            "competitor_mention"
+          ]
+        }
+      },
+      "verified": {
+        "type": "boolean"
+      },
+      "ingredients": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "description": "One or more of the six workflow ingredients.",
+        "items": {
+          "enum": [
+            "moment",
+            "words",
+            "failed_attempt",
+            "belief",
+            "desire",
+            "objection"
+          ]
+        }
+      },
+      "author_hash": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Short hash of platform + username, so each user counts once. Never the name."
+      },
+      "source_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^S\\d{2,}$",
+        "description": "Approved source-plan ID the quote was collected from."
+      },
+      "context": {
+        "type": "string",
+        "description": "Full original comment when the quote is an excerpt; copied by quote_context.py"
+      }
+    }
+  }
+}
