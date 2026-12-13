@@ -106,6 +106,11 @@ the independent checker must be opened in a **new chat**, or it would be checkin
 - **Full run:** one real product (a liquid blush sold in India), Steps 0 to 5, in Claude Code, with
   every checkpoint reviewed by a person.
 - **Not yet:** other product categories, other regions, and full runs in other agents.
+- **Known limit: some settings are still set for blush.** In `settings.json`, the competitor-ads
+  filter (`ads_keep_pattern`, `ads_other_products_pattern`) and the product word list
+  (`product_type_terms`) were written for the blush run, and a few page headings say "blush". For
+  another category, change those settings first, or competitor ads will be filtered out. Making these
+  per-project is the next planned fix.
 
 ## Setup (once, about 5 minutes)
 
