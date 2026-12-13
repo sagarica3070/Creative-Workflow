@@ -25,6 +25,17 @@ hypotheses to test. You judge meaning; score_insights.py does all counting and a
    words_vs_competitor_claims [C###] | objection_vs_proof (proof inventory)
 3. Write insights I01, I02... exactly as: "We believe [who] wants [desire], but [obstacle],
    because [reason]." (the script rejects any other shape). Cite `quote_ids`; `source_tags` lists them.
+   Then look for the evidence against it, as hard as you looked for support (score_insights.py
+   refuses an insight without these):
+   - `counter_quote_ids`: quotes whose words point the other way (people with the same situation who
+     do not have the problem, want something else, or found the obstacle easy). Search by ingredient
+     and key words; never move a supporting quote here. An empty list is allowed only when nothing was found.
+   - `counter_note`: one line on what the counter quotes show, or what you searched for and did not find.
+   - `alternative_explanations`: at least one other reading of the same quotes (another cause, another
+     want), each ending in a tag: [Q###] when quotes back it, else [ASSUMPTION]. No straw men.
+   - `to_confirm`: what further research would confirm or disprove the insight, in one line.
+   The script counts people on each side and sets `confidence`; an insight that as many people
+   contradict as support is parked as contested. Do not argue with that in the report.
 4. Judge three criteria, integers 1-5, each with cited IDs in `score_citations`:
    purchase_relevance (cite Q-IDs): 1 no link to buying; 2 mild wish; 3 clear want;
      4 spends money or effort on it; 5 already paying for failed fixes.
@@ -35,7 +46,7 @@ hypotheses to test. You judge meaning; score_insights.py does all counting and a
 5. Run `python scripts/score_insights.py --project <project>`. It adds frequency (unique users:
    1-2 / 3-5 / 6-10 / 11-14 / 15+) and intensity (average of 1-3 tags), totals out of 25, parks
    insights without a quote under 24 months ("needs fresh evidence"), with fewer than 2 source
-   types, or with product fit 1, and applies 18 / 13. Do not override its decision.
+   types, with product fit 1, or contested, applies 18 / 13 and sets confidence. Do not override its decision.
 
 ## Output files
 - state/<project>/insights.json
@@ -43,8 +54,8 @@ hypotheses to test. You judge meaning; score_insights.py does all counting and a
   `python scripts/check_tags.py --project <project> state/<project>/insights.json state/<project>/step2_report.md`; fix until both pass.
 
 ## Report
-state/<project>/step2_report.md, 6 sections. Key results: table of insight ID, score, decision, usable
-quotes, source types. Include the 5 tensions with IDs. Decisions needed: which make_ads and
+state/<project>/step2_report.md, 6 sections. Key results: table of insight ID, score, decision, confidence, usable
+quotes, source types, people against. Include the 5 tensions with IDs. Decisions needed: which make_ads and
 test_one_concept insights go to Step 3.
 
 Before describing any quote, read its `context` (the full comment it was cut from) as well as its words; say only what the quote and its context say. Never name a product, person or situation the quote does not.

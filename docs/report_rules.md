@@ -50,7 +50,7 @@ same change; a rule only a person can judge says "verifier". tests/test_collect.
 ## Say only what the source says (precheck faithful_wording)
 16. A product named next to a quote (lipstick, lip balm, setting powder...) must be named in that
     quote. If the quote does not say it, describe it with the quote's own words; read the source
-    page if unsure (settings.product_type_terms).
+    page if unsure (project.json category.product_type_terms).
     Checked by: precheck faithful_wording.
 17. Product wording taken from a fact must be an allowed claim word for word. A fact that is not a
     claim (for example "sits on skin without feeling sticky") never goes into an angle, hook or brief.
@@ -127,6 +127,14 @@ same change; a rule only a person can judge says "verifier". tests/test_collect.
     scripts/next_step.py, which reads the run order from SKILL.md, so the two cannot differ. The verifier
     always runs in a new chat or subagent, and checkpoints are never approved for the user.
     Checked by: tests TestNextStep (every step and agent file covered, verifier in a new chat, no self-approval).
+34. Category words (the competitor-ads filter, product names a quote may use) are set per project in
+    project.json "category", never in shared settings, scripts or step rules, so any product category works.
+    Checked by: lib.category (scripts and validate_state --step 1+ stop when a field is missing); test
+    test_no_category_words_in_shared_code.
+35. Every insight shows the evidence against it: quotes that point the other way, other readings of the
+    same quotes, and what would confirm or disprove it. Confidence and "contested" are counted by script.
+    Checked by: score_insights.py (refuses missing fields, counter quotes reused as support; computes
+    confidence); verifier (contradicting quotes left out, straw-man explanations); tests TestEvidenceAgainst.
 
 ## Readable without AI
 15. Every checkpoint comes with a plain-language page a person can act on with no AI help: what

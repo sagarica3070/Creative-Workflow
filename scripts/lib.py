@@ -93,6 +93,26 @@ def load_config(root=ROOT, project=None):
     return cfg
 
 
+CATEGORY_REQUIRED = ("name", "ads_keep_pattern", "product_type_terms")
+
+
+def category(cfg):
+    """The product category's own words, from project.json "category" (never from settings.json):
+    name, ads_keep_pattern (regex: an ad is about this category), ads_other_products_pattern (optional
+    regex: other products an ad may also sell), product_type_terms (products a quote may name)."""
+    c = cfg.get("category") or {}
+    missing = [f for f in CATEGORY_REQUIRED if not c.get(f)]
+    if missing:
+        raise WorkflowError(f"projects/{cfg.get('_project_name', '<project>')}/project.json needs category."
+                            f"{missing[0]} (set at /creative-run start; see SKILL.md)")
+    return c
+
+
+def related(row):
+    """An ads_candidates.csv row is about the category (column category_related; older files: blush_related)."""
+    return str(row.get("category_related", row.get("blush_related"))) == "True"
+
+
 def project_dirs(project=None, root=ROOT):
     """(name, state/<name>, raw/<name>) for the active project."""
     name = active_project_name(root, project)

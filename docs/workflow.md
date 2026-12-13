@@ -213,7 +213,7 @@ Evidence rules (learned on the first live run, December 2026)
    domains in project.json "competitor_ads"; empty lookups are free, each page of about 25 ads
    about 9 credits, cap settings.collection.max_credits.ads). The library lists a brand's most-shown
    ads first, so big brands' first pages are often sales and other products: a script keeps only
-   ads whose text mentions the category (settings.collection.ads_keep_pattern) and merges copies.
+   ads whose text mentions the category (project.json category.ads_keep_pattern) and merges copies.
    Keyword search across all brands works only with a SPECIFIC phrase that names the product
    type the way ads do (tested 2026-12-12: "liquid blush" 38% of ads about blush, 8 real brands;
    "Blush Hour" 29%, mostly small sellers; "cream blush" 13%; the single word "blush" 0%: it
@@ -242,7 +242,10 @@ Output: quotes (Q-IDs, verified, deduplicated, tagged), competitors (C-IDs)
 1. Find tensions (AI) with 5 comparisons: Desire vs Failed attempt, Belief vs Product truth,
    Moment vs Desire, Customer words vs Competitor claims, Objection vs Proof.
 2. Write each insight as a hypothesis: "We believe [who] wants [desire], but [obstacle], because
-   [reason]," plus supporting Q-IDs.
+   [reason]," plus supporting Q-IDs. Then the evidence against it: quotes that point the other way,
+   other ways to read the same quotes, and what research would confirm or disprove it. A script counts
+   people on each side and sets confidence (high / medium / low, settings.insight_confidence); an
+   insight contradicted by as many people as support it is parked as contested.
 3. Score each insight with the anchored rubric below.
 4. Accuracy rules: support from at least 2 different source types; product fit = 1 means rejected,
    whatever the total; a score without cited IDs is invalid and gets redone.

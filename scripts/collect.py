@@ -52,7 +52,7 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from lib import ROOT, WorkflowError, load_config, load_json
+from lib import ROOT, WorkflowError, category, load_config, load_json
 
 API = "https://api.firecrawl.dev/v2"
 CAND_COLS = ["row_id", "source_id", "quote_verbatim", "title", "rating", "platform", "source_type", "source_url",
@@ -259,7 +259,7 @@ def useful(rows, cfg):
 
 
 ADS_COLS = ["row_id", "brand", "ad_archive_id", "ad_url", "platforms", "display_format", "first_seen",
-            "last_seen", "days_live", "is_active", "copies", "blush_related", "ad_text", "title", "cta", "link_url"]
+            "last_seen", "days_live", "is_active", "copies", "category_related", "ad_text", "title", "cta", "link_url"]
 
 
 def ad_text(ad):
@@ -291,7 +291,7 @@ def parse_meta_ads(data, brand, pattern, today=None):
                      "ad_url": a.get("url") or f"https://www.facebook.com/ads/library/?id={a.get('ad_archive_id')}",
                      "platforms": "|".join(a.get("publisher_platform") or []), "display_format": sn.get("display_format") or "",
                      "first_seen": first.isoformat(), "last_seen": last.isoformat(), "days_live": (last - first).days,
-                     "is_active": bool(a.get("is_active")), "blush_related": bool(re.search(pattern, f"{text} {title}", re.I)),
+                     "is_active": bool(a.get("is_active")), "category_related": bool(re.search(pattern, f"{text} {title}", re.I)),
                      "ad_text": text, "title": title, "cta": sn.get("cta_text") or "", "link_url": sn.get("link_url") or ""})
     return rows
 
@@ -317,7 +317,7 @@ def collect_ads(cfg, test):
     c = cfg["collection"]
     out = cfg["_raw_dir"] / "ads"
     out.mkdir(parents=True, exist_ok=True)
-    pattern = c.get("ads_keep_pattern", "blush|cheek|flush")
+    pattern = category(cfg)["ads_keep_pattern"]
     all_rows, failed, yields = [], [], []
     for b in brands:
         fetched = kept_n = 0
@@ -348,9 +348,9 @@ def collect_ads(cfg, test):
                 f.write_text(json.dumps(call, ensure_ascii=False, indent=1), encoding="utf-8")
             rows = parse_meta_ads(data, b["brand"], pattern)
             fetched += len(rows)
-            kept_n += sum(r["blush_related"] for r in rows)
+            kept_n += sum(r["category_related"] for r in rows)
             if b.get("keyword"):  # keep only ads about the category, named by their own page
-                rows = [{**r, "brand": r["page_name"] or b["brand"]} for r in rows if r["blush_related"]]
+                rows = [{**r, "brand": r["page_name"] or b["brand"]} for r in rows if r["category_related"]]
             all_rows += rows
             token = data.get("continuation_token")
             if not token or data.get("is_result_complete"):
@@ -490,10 +490,11 @@ def main(argv=None):
             by = {}
             for r in rows:
                 by.setdefault(r["brand"], []).append(r)
-            print("| Brand | Distinct ads | Blush ads | Blush ads live 60+ days | Oldest blush ad |\n|---|---|---|---|---|")
+            cat = category(cfg)["name"]
+            print(f"| Brand | Distinct ads | Ads about {cat} | Of those, live 60+ days | Oldest |\n|---|---|---|---|---|")
             for b in sorted(by, key=lambda k: -len(by[k])):
                 rs = by.get(b, [])
-                bl = [r for r in rs if r["blush_related"]]
+                bl = [r for r in rs if r["category_related"]]
                 print(f"| {b} | {len(rs)} | {len(bl)} | {sum(r['days_live'] >= min_days for r in bl)} | "
                       f"{min((r['first_seen'] for r in bl), default='-')} |")
             for name, fetched, kept_n in yields:
@@ -507,7 +508,7 @@ def main(argv=None):
             return 1 if failed and not rows else 0
         if a.command == "check":
             api_key()
-            res = post("/search", {"query": "liquid blush", "limit": 1})
+            res = post("/search", {"query": (cfg.get("category") or {}).get("name") or "product reviews", "limit": 1})
             print("OK: Firecrawl API key works" if res.get("success", True) else f"FAIL: {res}")
             return 0
         if a.command in ("search", "probe"):

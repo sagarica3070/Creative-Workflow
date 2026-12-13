@@ -13,8 +13,11 @@
 | Brand, product | Demo Serum Co, Demo Hydrating Serum (vitamin C, 30 ml) |
 | Product page | https://example.com/products/demo-hydrating-serum |
 | Currency, target cost per purchase, test budget, region | INR, 500, 5,000, India |
+| Category | vitamin C serum: competitor ads kept only if they mention serums, vitamin C, dark spots, pigmentation or glow |
 
-These are asked for by `/creative-run start` (or by any agent following AGENTS.md); none are guessed.
+The business values are asked for by `/creative-run start` (or by any agent following AGENTS.md);
+none are guessed. The category words are proposed by the AI from the product page, shown to you,
+and saved in the same file, so the workflow is not tied to one kind of product.
 
 ## Step 0: Product truth
 
@@ -52,8 +55,18 @@ enough recent quotes, enough different people, at least two kinds of source.
 |---|---|---|---|---|
 | I01 | We believe women with post-pregnancy pigmentation want even-looking skin in photos, but they have tried several serums with no visible change, because they switch products before any one has time to work. | Q006, Q007, Q010, Q011 (Nykaa and Reddit) | 19 of 25 | Make ads |
 
-Frequency and intensity are counted by script; purchase relevance, product fit and differentiation
-are judged by AI, and each judgment must cite IDs. You approve which insights go forward.
+**Evidence against I01** (required for every insight; the script refuses one without it)
+
+| Part | Content |
+|---|---|
+| Quotes pointing the other way | None found. Searched belief and objection quotes for "worked in a week" and "switching was fine". |
+| Other ways to read the same quotes | The serums may simply not suit their skin, whatever the routine. [Q010] Price may drive the switching more than impatience. [Q009] |
+| What would confirm or disprove it | Ask buyers who switched: did they stop because of results, price or irritation? |
+| Confidence (counted by script) | Low in this tiny sample: too few people. A real run needs 6+ people from 2+ kinds of source for medium. |
+
+Frequency, intensity and confidence are counted by script; purchase relevance, product fit and
+differentiation are judged by AI, and each judgment must cite IDs. An insight that as many people
+contradict as support is parked as "contested". You approve which insights go forward.
 
 ## Step 3: Concept
 

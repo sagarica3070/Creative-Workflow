@@ -29,7 +29,11 @@ Run each check; record PASS or FAIL with the exact IDs that failed.
    the step's scripts with --quotes/--insights/--file etc. pointing at the copy:
    Step 1: verify_quotes.py, competitor_winners.py, merge_ads.py, evidence_check.py; compare values.
    For report sentences about how many ads/quotes say something, re-run scripts/count_terms.py.
-   Step 2: score_insights.py; compare score and decision per insight.
+   Step 2: score_insights.py; compare score, decision and confidence per insight.
+   Step 2 evidence against: search quotes.json yourself (by ingredient and key words) for quotes that
+   contradict each make_ads or test_one_concept insight. A clear contradicting quote missing from its
+   counter_quote_ids is a FAIL (list ID and the quote). Also FAIL a counter quote that does not in fact
+   point the other way, and an alternative explanation that is a straw man (one nobody could believe).
    Step 3: check_concepts.py, budget_gate.py --count <concepts>.
    Step 5: name_ads.py and check_claims.py on briefs and ad_variants (pass --quotes etc. to the copy).
    Any value that differs from the step's file is a FAIL.

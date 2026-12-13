@@ -159,7 +159,7 @@ def page_step1(cfg, st):
     by_src = Counter(q.get("source_id") for q in quotes)
     use_src = Counter(q.get("source_id") for q in usable)
     out = ["## What this page is",
-           "What real customers say about blush, in their own words, and what competitors' ads say. This is the",
+           f"What real customers say about {(cfg.get('category') or {}).get('name', 'the category')}, in their own words, and what competitors' ads say. This is the",
            "raw material for insights. Every quote is copied word for word from a public post, with a link.", "",
            "**How quotes were chosen:** only posts from the sources you approved; the AI picks relevant posts and",
            "tags them, but a script copies the words. A quote counts only if it is recent enough, not a duplicate, and",
@@ -180,7 +180,7 @@ def page_step1(cfg, st):
         for q in rows[:2]:
             out += quote_md(q, 220)
     win = [c for c in ads if c.get("is_winner")]
-    out += ["", f"## Competitor ads ({len(ads)} about blush, {len(win)} running 60+ days)", "",
+    out += ["", f"## Competitor ads ({len(ads)} about {(cfg.get('category') or {}).get('name', 'the category')}, {len(win)} running 60+ days)", "",
             "Ads running 60+ days are probably working for that brand.", "",
             "| ID | Brand | What it argues | Claims (exact) | Days running |", "|---|---|---|---|---|"]
     out += [f"| {c['competitor_id']} | {c['brand'].strip()} | {oneline(c.get('angle'), 60)} | {oneline('; '.join(c.get('claims_made') or []), 80) or '-'} | {c.get('days_live')}{' (likely working)' if c.get('is_winner') else ''} |" for c in ads]

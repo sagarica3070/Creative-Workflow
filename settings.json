@@ -114,9 +114,7 @@
     "min_useful_chars": 40,
     "min_useful_rows_per_test": 3,
     "ads_pages_per_brand": 2,
-    "ads_keep_pattern": "\\b(blush|blushes|blusher|cheeks?|flush)\\b",
-    "ads_min_relevant_share": 0.3,
-    "ads_other_products_pattern": "\\b(lip\\w*|lipstick|kajal|eyeliner|mascara|foundation|concealer|primer|compact|cushion|setting spray|fixer|nail\\w*)\\b"
+    "ads_min_relevant_share": 0.3
   },
   "evidence_gate": {
     "_why": "Step 2 needs enough recent, distinct people to tell a real pattern from a few loud voices. Checked by scripts/evidence_check.py before the spot-check checkpoint; below it, top up Step 1 instead of starting Step 2.",
@@ -126,40 +124,12 @@
     "flag_source_below": 3
   },
   "verifier_max_retries": 2,
-  "changed_behaviour_pattern": "\\b(started using (it|them|this|that) as|(now )?using (it|them) as an? \\w+|stopped using|switched (to|from|back)|went back to|gave up on|returned (it|them)|threw (it|them) (away|out)|decluttered|got rid of|gave (it|them) away|(use|using|used) (it|that|them|this|lipstick|a lipstick|my \\w+) as an? \\w+|\\w+ works? (great|well|perfectly|better) as an? (cream |liquid |powder )?blush|(didn'?t|did not|won'?t|will not|never) (purchase|buy|repurchase) (it|them|this|that) again|stopped buying|no longer (buy|use)|tried (\\w+ ){0,4}(\\d|two|three|four|several|many|multiple|different|other) (\\w+ ){0,3}(brands|products|powders|blushes|primers|setting sprays|ones)|(usually|always) (mix|add|put on|layer|set|apply) (them|it|a|some|setting|with))\\b",
+  "changed_behaviour_pattern": "\\b(started using (it|them|this|that) as|(now )?using (it|them) as an? \\w+|stopped using|switched (to|from|back)|went back to|gave up on|returned (it|them)|threw (it|them) (away|out)|decluttered|got rid of|gave (it|them) away|(use|using|used) (it|that|them|this|my \\w+|an? \\w+|\\w+) as an? \\w+|\\w+ works? (great|well|perfectly|better) as an? (\\w+ )?\\w+|(didn'?t|did not|won'?t|will not|never) (purchase|buy|repurchase) (it|them|this|that) again|stopped buying|no longer (buy|use)|tried (\\w+ ){0,4}(\\d|two|three|four|several|many|multiple|different|other) (\\w+ ){0,3}(brands|products|ones|\\w+s)|(usually|always) (mix|add|put on|layer|set|apply) (them|it|a|some|setting|with))\\b",
   "_changed_behaviour_why": "Past-tense behaviour change means intensity 3 by the workflow definition; precheck flags lower scores.",
   "intensity_max_disagreement_share": 0.05,
   "_intensity_disagreement_why": "Two careful judges differ on a few borderline intensity calls; beyond 5% of quotes it is a tagging problem, below it a reviewer note. Stops endless fix rounds on judgment.",
   "region_claim_min_share": 0.5,
   "_region_claim_why": "Only confirmed or inferred quotes count toward region claims (CLAUDE.md); a region word needs at least this share of its quotes region-known.",
-  "product_type_terms": [
-    "lipstick",
-    "lip balm",
-    "lip gloss",
-    "gloss",
-    "lip tint",
-    "lip oil",
-    "liner",
-    "foundation",
-    "concealer",
-    "primer",
-    "setting powder",
-    "setting spray",
-    "powder blush",
-    "cream blush",
-    "liquid blush",
-    "stick blush",
-    "highlighter",
-    "bronzer",
-    "contour",
-    "moisturiser",
-    "moisturizer",
-    "sunscreen",
-    "serum",
-    "kajal",
-    "eyeshadow"
-  ],
-  "product_type_terms_why": "A product named next to a quote must be named in that quote (a 'lip balm' quote must not become 'lipstick'). precheck faithful_wording.",
   "awareness_min_share": 0.5,
   "awareness_min_share_why": "Buyer stage is counted from persona quotes (scripts/awareness.py). Below this share the persona is mixed: use the less aware stage and test the other in Step 4.",
   "hooks_per_script": [
@@ -189,5 +159,20 @@
     "rarely",
     "almost"
   ],
-  "hedge_words_why": "A script line built on a customer quote keeps the quote's qualifiers; dropping them overstates what the customer said."
+  "hedge_words_why": "A script line built on a customer quote keeps the quote's qualifiers; dropping them overstates what the customer said.",
+  "category_why": "Category words (ads filter, product names a quote may use) live in projects/<name>/project.json \"category\", never here, so the workflow works for any product. Fields: name, ads_keep_pattern, ads_other_products_pattern (optional), product_type_terms. A product named next to a quote must be named in that quote (a quote about one product must not be described as another). precheck faithful_wording.",
+  "insight_confidence": {
+    "high": {
+      "min_users": 11,
+      "min_source_types": 3,
+      "max_counter_share": 0.15
+    },
+    "medium": {
+      "min_users": 6,
+      "min_source_types": 2,
+      "max_counter_share": 0.33
+    },
+    "contested_counter_share": 0.5
+  },
+  "insight_confidence_why": "Confidence is counted by score_insights.py, not judged: supporting people, source types, and the share of people whose words point the other way (counter_quote_ids). An insight where at least contested_counter_share of the people disagree is parked as contested. Below medium it is low."
 }

@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 os.environ["CREATIVE_PROJECT"] = "demo-serum"
+CAT = {"name": "liquid blush", "ads_keep_pattern": r"\bblush\b", "product_type_terms": ["blush"]}
 
 import collect  # noqa: E402
 import ingest_quotes  # noqa: E402
@@ -176,23 +177,23 @@ class TestMetaAds(unittest.TestCase):
         rows = collect.parse_meta_ads(self.DATA, "MARS", "blush", today=date(2026, 3, 2))
         self.assertEqual([r["days_live"] for r in rows], [60, 1, 14])
         self.assertEqual(rows[2]["ad_text"], "New kajal, smudge proof")
-        self.assertEqual([r["blush_related"] for r in rows], [True, True, False])
+        self.assertEqual([r["category_related"] for r in rows], [True, True, False])
         d = collect.dedupe_ads(rows)
         self.assertEqual(len(d), 2)
         self.assertEqual((d[0]["ad_archive_id"], d[0]["copies"]), ("1", 2))
         cands = [{k: str(v) for k, v in {**r, "row_id": f"A{i:04d}"}.items()} for i, r in enumerate(d, 1)]
         good = [{"row_id": "A0001", "format": "demo", "angle": "long wear", "claims_made": "lasts 12 hours", "awareness": "PA"}]
-        recs, errs = merge_ads.build(cands, good, 60)
+        recs, errs = merge_ads.build(cands, good, 60, r"\bblush\b")
         self.assertEqual(errs, [])
         self.assertEqual((recs[0]["hook_text"], recs[0]["is_winner"], recs[0]["source_tags"]),
                          ("Blush that lasts 12 hours", True, ["[C001]"]))
         bad = [{"row_id": "A0001", "format": "X", "angle": "", "claims_made": "lasts 24 hours"}, {"row_id": "A0099", "format": "DEMO", "angle": "a"}]
-        _, errs = merge_ads.build(cands, bad, 60)
+        _, errs = merge_ads.build(cands, bad, 60, r"\bblush\b")
         self.assertEqual(len(errs), 4)  # format, invented claim, empty angle, unknown row
         by_id = [{"ad_archive_id": "1", "format": "DEMO", "angle": "long wear", "claims_made": ""}]
-        self.assertEqual(merge_ads.build(cands, by_id, 60)[1], [])
+        self.assertEqual(merge_ads.build(cands, by_id, 60, r"\bblush\b")[1], [])
         not_blush = [{"ad_archive_id": "3", "format": "DEMO", "angle": "kajal", "claims_made": ""}]
-        self.assertIn("not about the category", merge_ads.build(cands, not_blush, 60)[1][0])
+        self.assertIn("not about the category", merge_ads.build(cands, not_blush, 60, r"\bblush\b")[1][0])
 
 
 class TestReferenceKinds(unittest.TestCase):
@@ -207,12 +208,30 @@ class TestReferenceKinds(unittest.TestCase):
 
 
 class TestScriptFixes(unittest.TestCase):
-    def test_blush_pattern_ignores_names_like_blushyy(self):
-        import json, re
-        pat = json.load(open(ROOT / "settings.json", encoding="utf-8"))["collection"]["ads_keep_pattern"]
-        self.assertTrue(re.search(pat, "MARS Blush Hour liquid blush", re.I))
-        self.assertTrue(re.search(pat, "a fresh flush on the cheeks", re.I))
-        self.assertFalse(re.search(pat, "Lip combo by @Blushyy", re.I))
+    def test_category_pattern_ignores_lookalike_names(self):
+        import re
+        pat = lib.category(lib.load_config(project="demo-serum"))["ads_keep_pattern"]
+        self.assertTrue(re.search(pat, "Vitamin C serum for dark spots", re.I))
+        self.assertFalse(re.search(pat, "Combo by @Serumlicious", re.I))
+
+    def test_old_ads_files_still_read(self):
+        self.assertTrue(lib.related({"blush_related": "True"}))  # files saved before the rename
+        self.assertTrue(lib.related({"category_related": "True"}))
+        self.assertFalse(lib.related({"category_related": "False"}))
+
+    def test_missing_category_stops_with_the_field_named(self):
+        with self.assertRaises(lib.WorkflowError) as e:
+            lib.category({"_project_name": "x"})
+        self.assertIn("category.name", str(e.exception))
+
+    def test_no_category_words_in_shared_code(self):
+        """Category words belong in project.json, not in scripts, settings or step rules (report_rules 34)."""
+        import re
+        words = re.compile(r"\b(blush(?!_related)\w*|lipstick|kajal|serum)\b", re.I)
+        files = [ROOT / "settings.json"] + sorted((ROOT / "scripts").glob("*.py"))
+        hits = [f"{f.name}:{n}" for f in files for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)
+                if words.search(line) and "demo-serum" not in line]
+        self.assertEqual(hits, [])
 
     def test_flipkart_state_spelling_is_in_india(self):
         import ingest_quotes
@@ -475,7 +494,7 @@ class TestFaithfulWording(unittest.TestCase):
                             "persona_quote_ids": ["Q015"]},
                            {"concept_id": "CN01", "angle": "a lightweight liquid blush that sits on skin without feeling sticky"}])
             cfg = {"_state_dir": st, "brand": "Demo Blush Co", "product": "Demo Liquid Blush",
-                   "product_type_terms": ["lipstick", "lip balm", "liquid blush"]}
+                   "category": {**CAT, "product_type_terms": ["lipstick", "lip balm", "liquid blush"]}}
             report = ("## Gaps and risks\n- Keep to designed for long-lasting wear. [ZZ05]\n"
                       "- Never name competitors in the angles. [C001]\n- Q015 used a lipstick as blush. [Q015]\n"
                       "- A lightweight liquid blush for oily skin. [Q015]\n")
@@ -555,7 +574,7 @@ class TestCitationsAreAboutTheLine(unittest.TestCase):
             w("proof_inventory", [{"proof_id": "PR01", "description": "40 on-site reviews, 4.8 stars (dated 14/10/2026)"}])
             w("briefs", [{"brief_id": "B001", "proof_shown": "PR01", "script_or_layout": "Beat 1 (0-3s): hook [AC10]. Then the page with its 40 reviews."},
                          {"brief_id": "B002", "proof_shown": "PR01", "script_or_layout": "Beat 1 (0-3s): hook. Beat 2 (3-8s): swatch."}])
-            cfg = {"_state_dir": st, "target_cpa": 250}
+            cfg = {"_state_dir": st, "target_cpa": 250, "category": CAT}
             report = ("## Notes\n- Judge each ad against CPA INR 250. [T01]\n- Judge each ad against CPA INR 250. [SETTING]\n"
                       "- The offer card shows Rs. 299 (was Rs. 349). [AC10]\n")
             probs = "\n".join(precheck.faithful_wording(cfg, 5, report))
@@ -575,7 +594,7 @@ class TestBriefKeepsConceptProof(unittest.TestCase):
             w("concepts", [{"concept_id": "CN02", "proof_id": "PR01"}])
             w("proof_inventory", [{"proof_id": "PR01", "description": "40 reviews"}, {"proof_id": "PR05", "description": "fingertip demo"}])
             w("briefs", [{"brief_id": "B002", "concept_id": "CN02", "proof_shown": "PR05", "script_or_layout": "fingertip demo"}])
-            probs = "\n".join(precheck.faithful_wording({"_state_dir": st}, 5, ""))
+            probs = "\n".join(precheck.faithful_wording({"_state_dir": st, "category": CAT}, 5, ""))
             self.assertIn("B002: concept CN02 was approved with proof PR01", probs)
 
 
@@ -611,7 +630,7 @@ class TestCarryForward(unittest.TestCase):
             w("concepts", [{"concept_id": "CN01", "claim_ids": ["AC01"]}])
             w("ad_variants", [{"variant_id": "V001", "concept_id": "CN01", "claim_ids": ["AC01", "AC09"], "hook": "melts off", "selected": True}])
             w("briefs", [{"brief_id": "B001", "concept_id": "CN01", "variant_id": "V001", "claim_ids": ["AC02"], "hook": "melts away"}])
-            cfg = {"_state_dir": st, "min_spend_cpa_multiplier": [2, 3], "target_cpa": 250, "test_budget": 500}
+            cfg = {"_state_dir": st, "min_spend_cpa_multiplier": [2, 3], "target_cpa": 250, "test_budget": 500, "category": CAT}
             probs = "\n".join(precheck.carry_forward(cfg, 5))
             self.assertIn("V001: claims AC09", probs)
             self.assertIn("B001: claims AC02", probs)
@@ -632,7 +651,7 @@ class TestMessageAndScripts(unittest.TestCase):
         w("briefs", [{"brief_id": "B001", "variant_id": "V001", "concept_id": "CN01", "claim_ids": ["AC05", "AC01"],
                       "cta": "Shop now", "single_minded_message": msg}])
         w("scripts", [script])
-        return {"_state_dir": st, "hooks_per_script": [2, 3], "hook_seconds": 3, "script_max_seconds": 30,
+        return {"_state_dir": st, "category": CAT, "hooks_per_script": [2, 3], "hook_seconds": 3, "script_max_seconds": 30,
                 "single_minded_max_words": 15}
 
     def good(self):

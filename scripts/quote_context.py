@@ -1,7 +1,7 @@
 """Step 1: attach each quote's full original comment as `context`, copied by script.
 
 A quote may be an excerpt of a longer comment. The sentence left out can carry the meaning
-("I use a lip balm as blush. It was too bright for my lips..." -> excerpt "It was too bright...").
+("I use product A for something else. It was too bright for that..." -> excerpt "It was too bright...").
 Agents describing a quote must read its context; precheck accepts a product name only if the quote
 or its context says it. Context is the candidate text exactly as collected (never retyped).
 

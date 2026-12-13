@@ -232,12 +232,15 @@ CITES = {"purchase_relevance": ["Q001"], "product_fit": ["T01"], "differentiatio
 STATEMENT = "We believe busy women want even skin, but serums fail them, because results take months."
 
 
-def insight(iid, quote_ids, judged=(3, 3, 3), cites=CITES):
+def insight(iid, quote_ids, judged=(3, 3, 3), cites=CITES, counter=()):
     pr, pf, df = judged
     return {"insight_id": iid, "statement": STATEMENT, "tension": "desire_vs_failed_attempt", "quote_ids": quote_ids, "source_types": [],
             "score": 0, "score_breakdown": {"purchase_relevance": pr, "product_fit": pf, "differentiation": df},
             "score_citations": cites, "decision": "park", "status": "untested",
-            "source_tags": [f"[{quote_ids[0]}]"]}
+            "source_tags": [f"[{quote_ids[0]}]"], "counter_quote_ids": list(counter),
+            "counter_note": "Searched objection and belief quotes for the opposite view.",
+            "alternative_explanations": [f"They may be describing price, not the result. [{quote_ids[0]}]"],
+            "to_confirm": "A poll of buyers who switched products."}
 
 
 class TestScoreInsights(unittest.TestCase):
@@ -746,3 +749,36 @@ class TestNextStep(unittest.TestCase):
         text = "\n".join(next_step.plan("demo-serum", st, next_step.run_order()))
         self.assertIn(".claude/agents/verifier.md", text)
         self.assertIn("NEW chat", text)
+
+
+class TestEvidenceAgainst(unittest.TestCase):
+    """Insights carry the evidence against them; confidence is counted (report_rules 35)."""
+    def setUp(self):
+        self.quotes = verified_quotes()
+        self.support = [q["quote_id"] for q in self.quotes][:6]
+        self.rest = [q["quote_id"] for q in self.quotes][6:]
+
+    def test_missing_evidence_against_is_refused(self):
+        ins = insight("I01", self.support)
+        del ins["alternative_explanations"]
+        self.assertIn("alternative_explanations", score_insights.score([ins], self.quotes, CFG)[0])
+        ins = insight("I01", self.support)
+        ins["alternative_explanations"] = ["untagged guess"]
+        self.assertTrue(score_insights.score([ins], self.quotes, CFG))
+
+    def test_counter_quote_cannot_also_support(self):
+        ins = insight("I01", self.support, counter=[self.support[0]])
+        self.assertIn("not also used as support", score_insights.score([ins], self.quotes, CFG)[0])
+
+    def test_confidence_is_computed_and_contested_is_parked(self):
+        ins = insight("I01", self.support, judged=(5, 5, 5))
+        self.assertEqual(score_insights.score([ins], self.quotes, CFG), [])
+        self.assertIn(ins["confidence"], ("high", "medium", "low"))
+        self.assertEqual(ins["evidence"]["counter_users"], 0)
+        if self.rest:
+            many = insight("I02", self.support[:2], judged=(5, 5, 5), counter=self.rest)
+            self.assertEqual(score_insights.score([many], self.quotes, CFG), [])
+            if many["evidence"]["counter_share"] >= CFG["insight_confidence"]["contested_counter_share"]:
+                self.assertEqual(many["decision"], "park")
+                self.assertIn("contested", many["evidence"]["park_reason"])
+                self.assertEqual(many["confidence"], "low")

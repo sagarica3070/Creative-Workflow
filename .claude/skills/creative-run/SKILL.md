@@ -18,6 +18,13 @@ state/P/approvals.json and is changed ONLY through `scripts/record_approval.py`.
 1. If projects/P/project.json is missing, or lacks any of brand, product, product_url, currency,
    target_cpa, test_budget, region: ask the user for the missing values in one message, then write
    the file (numbers as numbers; add `"cold_start": true`). Never invent a value.
+   Then add the product category to the same file as `"category"`: `name` (the product type in buyers'
+   words, e.g. "vitamin C serum"), `ads_keep_pattern` (regex: an ad is about this category: the type,
+   its plural and the body area or problem it is for), `ads_other_products_pattern` (regex: other
+   products a competitor ad may also sell) and `product_type_terms` (products in and next to the
+   category that a quote might name). Propose these yourself from the product page and category,
+   show them to the user in one short table, and write them; change them if the user objects.
+   Scripts refuse to run Step 1 without them (lib.category).
 2. `python scripts/record_approval.py --project P init` (creates state/P/, raw/P/, run_status.json,
    approvals.json). If it says run_status already exists, stop and suggest `resume`.
 3. Web access check: `python scripts/collect.py --project P check`.
@@ -75,7 +82,7 @@ line below, nothing more. Never put approved IDs in a prompt; agents read approv
 3. `python scripts/collect.py --project P run`. Show the user one line: rows collected and credits.
    (Skip step 2 when Part A's `try` already tested every job: the same pages would be paid twice.)
    Rate limits (429) are waited out by the script; redo a failed job with `run --only S05:2`.
-4. Competitor ads: `collect.py --project P ads --test`, show the user its table (blush ads per
+4. Competitor ads: `collect.py --project P ads --test`, show the user its table (category ads per
    brand) and the credit line, then `ads` for the full pages only if the user agrees to the cost.
 Fallback, in order, per failing source (never ask the user to copy reviews):
    a. Rerun it once (temporary errors).

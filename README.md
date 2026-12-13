@@ -62,7 +62,7 @@ the step is redone (with a retry limit) and you see what failed.
 | 0. Product truth | Reads the product page and your brand documents | Fact sheet, the only claims ads may make, proof that can be filmed | - |
 | 1A. Source plan | Searches the whole category; test-collects one page of each source | List of sources with yield and credit estimate | Which sources to collect |
 | 1B. Research | Collects reviews and competitor ads; tags each quote (moment, words, failed attempt, belief, desire, objection) | Verified quote table | Spot-check a 10% sample of tags |
-| 2. Insights | Groups quotes into patterns, scores them with fixed rules | Ranked insights, each backed by several quotes from several kinds of source | Which insights to use |
+| 2. Insights | Groups quotes into patterns, looks for the evidence against each, scores them with fixed rules | Ranked insights with confidence, the quotes for and against, and other ways to read them | Which insights to use |
 | 3. Strategy | Builds buyer groups, angles and concepts (Persona + Angle + Visual proof) | Ranked concepts | Which concepts to make |
 | 4. Ad versions | Writes hooks in customers' own words; checks every claim; fits the set to your budget | Ad versions, named and selected | - |
 | 5. Briefs | One brief per ad: single message, three hooks, shot list, script | Briefs and scripts ready to film | Approve the briefs |
@@ -77,6 +77,8 @@ act on without AI, and a note on how it was checked.
 - **Scripts count, AI judges.** Counts, scores, dedupe and claim matching are done by scripts, never by the model.
 - **Every line is tagged to its source.** A quote, product fact, competitor ad or a marked assumption. Untagged lines fail the step.
 - **Only approved claims in ads.** Checked by script against the allowed-claims list, plus an advertising-standards checklist (no cure/treat/heal, no unproven "clinically proven").
+- **Every insight shows the evidence against it.** Quotes that point the other way and other explanations are required; a script sets confidence and parks contested insights.
+- **Works for any product category.** Category words are set per project, not built into the code.
 - **Old evidence is flagged.** Only recent quotes can become ad wording.
 - **You hold every approval.** Recorded only from your own words in chat.
 
@@ -102,15 +104,12 @@ the independent checker must be opened in a **new chat**, or it would be checkin
 
 ## What has been tested
 
-- **Scripts:** 114 automated tests on made-up data (`python -m unittest discover -s tests`).
+- **Scripts:** automated tests on made-up data (`python -m unittest discover -s tests`).
 - **Full run:** one real product (a liquid blush sold in India), Steps 0 to 5, in Claude Code, with
   every checkpoint reviewed by a person.
 - **Not yet:** other product categories, other regions, and full runs in other agents.
-- **Known limit: some settings are still set for blush.** In `settings.json`, the competitor-ads
-  filter (`ads_keep_pattern`, `ads_other_products_pattern`) and the product word list
-  (`product_type_terms`) were written for the blush run, and a few page headings say "blush". For
-  another category, change those settings first, or competitor ads will be filtered out. Making these
-  per-project is the next planned fix.
+- **Any category:** category words (the competitor-ads filter and product names) are set per project at
+  start, in `projects/<name>/project.json`, not in shared settings. Only blush has had a full run so far.
 
 ## Setup (once, about 5 minutes)
 

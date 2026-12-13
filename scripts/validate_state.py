@@ -9,7 +9,7 @@ import argparse
 import re
 import sys
 
-from lib import ROOT, STEP_OUTPUTS, WorkflowError, id_field, load_schema, project_dirs, validate_state_file
+from lib import ROOT, STEP_OUTPUTS, WorkflowError, category, id_field, load_config, load_schema, project_dirs, validate_state_file
 
 ID_PREFIX = [("AC", r"^AC\d{2,}$"), ("PR", r"^PR\d{2,}$"), ("LP", r"^LP\d{2,}$"),
              ("CN", r"^CN\d{2,}$"), ("Q", r"^Q\d{3,}$"), ("T", r"^T\d{2,}$"),
@@ -82,6 +82,11 @@ def main(argv=None):
         print(f"FAIL: {e}")
         return 1
     loaded, errs = run(names, state_dir, check_refs=not a.no_refs)
+    if a.step is not None and a.step >= 1:  # Step 1 on filters ads and quotes by the project's category
+        try:
+            category(load_config(project=a.project))
+        except WorkflowError as e:
+            errs.insert(0, str(e))
     if errs:
         print(f"FAIL: {len(errs)} problem(s) in {len(names)} file(s)")
         for e in errs[:25]:

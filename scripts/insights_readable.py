@@ -55,6 +55,9 @@ def park_reason(ins, cfg):
     rub = cfg["insight_rubric"]
     if ins["score_breakdown"].get("product_fit", 5) <= rub["reject_product_fit_at"]:
         return "Our product cannot honestly solve this yet (product fit scored the lowest possible)."
+    if "contested" in (ins.get("evidence") or {}).get("park_reason", ""):
+        return (f"Too many customers say the opposite ({ins['evidence']['park_reason'].split(': ', 1)[1]}); "
+                "the pattern is not clear enough to build ads on.")
     if len(ins.get("source_types") or []) < cfg["min_source_types_per_insight"]:
         return (f"All its quotes come from one kind of source; the workflow needs at least "
                 f"{cfg['min_source_types_per_insight']} kinds before trusting a pattern.")
@@ -75,12 +78,15 @@ def render(cfg, insights, quotes, facts, claims, ads):
            f"Each insight gets 5 scores of 1-5 (total out of {rub['max_score']}). "
            f"{th['make_ads']}+ = MAKE ADS; {th['test_one_concept']}-{th['make_ads'] - 1} = TEST WITH ONE AD; "
            f"below {th['test_one_concept']}, or a problem our product cannot solve, = PARKED.", "",
-           "| Insight | Decision | Score | In one line |", "|---|---|---|---|"]
+           "**Confidence** (counted by a script): how many people back the insight, from how many kinds of source,",
+           "and how many say the opposite. High = many people, several kinds of source, almost nobody disagreeing.", "",
+           "| Insight | Decision | Score | Confidence | In one line |", "|---|---|---|---|---|"]
     order = sorted(insights, key=lambda i: (["make_ads", "test_one_concept", "park"].index(i["decision"]), -i["score"]))
     for ins in order:
         m = STATEMENT.match(ins["statement"].strip())
         line = f"{m['who']} - {m['wrong']}" if m else ins["statement"]
-        out.append(f"| {ins['insight_id']} | {DECISION[ins['decision']][0]} | {ins['score']}/{rub['max_score']} | {line[:110]} |")
+        out.append(f"| {ins['insight_id']} | {DECISION[ins['decision']][0]} | {ins['score']}/{rub['max_score']} | "
+                   f"{ins.get('confidence', 'not recorded')} | {line[:110]} |")
     for ins in order:
         label, meaning = DECISION[ins["decision"]]
         m = STATEMENT.match(ins["statement"].strip())
@@ -112,6 +118,15 @@ def render(cfg, insights, quotes, facts, claims, ads):
         cites = ins.get("score_citations") or {}
         for key, name, how in COMPONENTS:
             out.append(f"| {name} | {ins['score_breakdown'].get(key, '-')} | {how} | {', '.join(cites.get(key, [])) or '-'} |")
+        if "counter_quote_ids" in ins:  # runs before this rule existed have no evidence-against section
+            out += ["", f"**Evidence against** (confidence: {ins.get('confidence', '-')}; "
+                    f"{ev.get('counter_users', 0)} people point the other way)"]
+            out.append(f"- {ins.get('counter_note', '')}")
+            for q in pick_quotes(ins["counter_quote_ids"], quotes):
+                txt = " ".join(q["quote_verbatim"].split())
+                out.append(f"> \"{txt[:280]}{'...' if len(txt) > 280 else ''}\" ({q['quote_id']}, [link]({q['source_url']}))")
+            out += ["", "**Other ways to read the same quotes** (judged by AI)"] + [f"- {x}" for x in ins.get("alternative_explanations") or []]
+            out += ["", f"**What would confirm or disprove it:** {ins.get('to_confirm', '')}"]
         fids = [c for c in cites.get("product_fit", []) if c in facts]
         if fids:
             out += ["", "**Product facts it rests on**"] + [f"- {f}: {facts[f]['statement']}" for f in fids]

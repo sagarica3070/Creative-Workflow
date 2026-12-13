@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from competitor_winners import compute
-from lib import WorkflowError, load_config, load_schema, validate, write_json
+from lib import WorkflowError, category, load_config, load_schema, related, validate, write_json
 
 FORMATS = {"STAT", "DEMO", "UGC", "SBS", "TEX", "OTHER"}
 AWARE = {"UN", "PA", "SA", "PRA", "MA", ""}
@@ -43,7 +43,7 @@ def claim_problem(claim, ad_text, keep_pattern, other_pattern):
     return None
 
 
-def build(cands, tags, min_days, keep_pattern=r"\bblush\b", other_pattern=None):
+def build(cands, tags, min_days, keep_pattern, other_pattern=None):
     by_ad = {c["ad_archive_id"]: c for c in cands}
     by_row = {c["row_id"]: c for c in cands}
     errs, out = [], []
@@ -54,8 +54,8 @@ def build(cands, tags, min_days, keep_pattern=r"\bblush\b", other_pattern=None):
         if not c:
             errs.append(f"{t['row_id']}: not in ads_candidates.csv")
             continue
-        if str(c.get("blush_related")) != "True":
-            errs.append(f"{t['row_id']}: ad is not about the category (settings.collection.ads_keep_pattern); remove its row")
+        if not related(c):
+            errs.append(f"{t['row_id']}: ad is not about the category (project.json category.ads_keep_pattern); remove its row")
             continue
         fmt, aw = t.get("format", "").strip().upper(), t.get("awareness", "").strip().upper()
         if fmt not in FORMATS:
@@ -101,9 +101,9 @@ def main(argv=None):
             cands = list(csv.DictReader(f))
         with open(Path(a.tags) if a.tags else cfg["_state_dir"] / "tagging" / "ads_tags.csv", encoding="utf-8", newline="") as f:
             tags = list(csv.DictReader(f))
-        col = cfg["collection"]
+        cat = category(cfg)
         recs, errs = build(cands, tags, cfg["competitor_winner_min_days"],
-                           col.get("ads_keep_pattern", r"\bblush\b"), col.get("ads_other_products_pattern"))
+                           cat["ads_keep_pattern"], cat.get("ads_other_products_pattern"))
         errs += validate(recs, load_schema("competitors"))
     except (WorkflowError, FileNotFoundError) as e:
         print(f"FAIL: {e}")

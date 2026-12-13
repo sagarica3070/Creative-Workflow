@@ -78,11 +78,11 @@ If that file is missing, run `python scripts/collect.py --project <project> run`
 2. Write state/<project>/tagging/tags_<date>.csv (your judgment lives in state/, never in raw/) with columns row_id, ingredients, intensity, excerpt.
    List only rows that say something about the problem, the product type or buying; leave out
    empty praise ("good", "nice product").
-   INCLUDE a recommendation or opinion when it gives a reason about blush: finish, wear time,
-   pigment/blending, shade fit for a skin tone, skin type, texture, price or trust ("suits brown
-   skin tones", "stayed on the whole day", "so pigmented, use the tiniest bit"): usually desire,
-   belief or words. SKIP bare product names with no reason, non-blush products (skincare routines,
-   sunscreen, lips only), and replies about delivery or availability. When unsure, include it at
+   INCLUDE a recommendation or opinion when it gives a reason about the category (project.json
+   category.name): how it performs, how long it lasts, how it suits a skin, body or use, texture,
+   price or trust (for a blush: "suits brown skin tones", "stayed on the whole day"): usually desire,
+   belief or words. SKIP bare product names with no reason, products outside the category, and
+   replies about delivery or availability. When unsure, include it at
    intensity 1; the spot-check and the 3-per-thread cap handle the rest. `excerpt` (optional) = the meaningful part, copied
    character for character from the row; leave blank to use the whole text.
    You never type quote text anywhere else.
@@ -102,8 +102,8 @@ If that file is missing, run `python scripts/collect.py --project <project> run`
    Key results as printed (they carry [COUNT]). On FAIL, Decisions needed proposes a top-up naming
    the thin sources/topics and a credit estimate; never present FAIL evidence as ready for Step 2.
 5. Competitors: the orchestrator has run `collect.py ads`: raw/<project>/ads_candidates.csv holds one
-   row per distinct ad (brand, URL, dates, days live, exact text, blush_related). Write
-   state/<project>/tagging/ads_tags.csv for the blush_related rows only: ad_archive_id, format (STAT|DEMO|UGC|SBS|TEX|OTHER),
+   row per distinct ad (brand, URL, dates, days live, exact text, category_related). Write
+   state/<project>/tagging/ads_tags.csv for the category_related rows only: ad_archive_id, format (STAT|DEMO|UGC|SBS|TEX|OTHER),
    angle (the argument the ad makes, in a few plain words), claims_made (each claim copied word for
    word from the ad text, ';'-separated), awareness (UN|PA|SA|PRA|MA). Then
    `python scripts/merge_ads.py --project <project>` writes state/<project>/competitors.json (C001...,
@@ -152,7 +152,7 @@ Report self-check (do this before returning; the verifier fails the step on any 
    item excludes the rest, and "no competitor says X" only when count_terms prints 0 for X and
    its synonyms (e.g. "long-lasting" counts as a wear claim).
 4. A keyword list or hashtags in an ad are not claims; claims are statements about the category
-   product (blush), not about another product in the same ad (merge_ads.py rejects both).
+   product (project.json category.name), not about another product in the same ad (merge_ads.py rejects both).
 6. Intensity follows the Tag step definitions in docs/workflow.md (named, never restated here).
 5. Remove lines the run has made untrue (old gaps, decisions already approved).
 

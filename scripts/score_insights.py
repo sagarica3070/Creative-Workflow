@@ -13,6 +13,12 @@ This script does the counting (5 criteria, max 25):
   - intensity  average of the 1-3 tags scored by intensity_bands (<1.4 -> 1 ... >=2.6 -> 5)
   - decision: product_fit == 1 -> park (rejected); no recent quote -> park; fewer than
               min_source_types_per_insight source types -> park; else make_ads / test_one_concept / park
+  - evidence against (the model writes, the script checks and counts): counter_quote_ids (quotes that
+    point the other way; may be empty), counter_note (what they show, or what was searched and not
+    found), alternative_explanations (other readings of the same quotes, each ending in a tag),
+    to_confirm (what further research would confirm or disprove it).
+    confidence high / medium / low is computed from settings.insight_confidence; when at least
+    contested_counter_share of the people disagree the insight is parked as contested.
 
 Usage: python scripts/score_insights.py [--insights state/insights.json] [--quotes state/quotes.json]
 """
@@ -72,6 +78,17 @@ def score(insights, quotes, cfg):
             errs.append(f"{iid}: judged scores need {rubric['judged']} as integers {lo}-{hi} with cited IDs "
                         f"(extra {extra}, missing {absent}, bad {bad}, uncited {uncited})")
             continue
+        counter = ins.get("counter_quote_ids")
+        alts = ins.get("alternative_explanations")
+        if counter is None or not str(ins.get("counter_note", "")).strip() or not str(ins.get("to_confirm", "")).strip() \
+                or not alts or not all(isinstance(x, str) and TAG_RE.search(x) for x in alts):
+            errs.append(f"{iid}: needs counter_quote_ids (a list, may be empty), counter_note, to_confirm and "
+                        "alternative_explanations (at least one, each ending in a source tag)")
+            continue
+        bad_counter = [x for x in counter if x not in by_id or x in ins["quote_ids"]]
+        if bad_counter:
+            errs.append(f"{iid}: counter_quote_ids must be known quotes not also used as support: {bad_counter}")
+            continue
         good = [by_id[x] for x in ins["quote_ids"] if usable(by_id[x])]
         recent = [q for q in good if q["age_band"] in RECENT]
         counted = good if (recent or not rubric.get("require_recent_quote", True)) else []
@@ -79,7 +96,16 @@ def score(insights, quotes, cfg):
         ins["score_breakdown"] = {**comp, **bd}
         ins["source_types"] = types
         ins["score"] = sum(ins["score_breakdown"].values())
+        against = [by_id[x] for x in counter if usable(by_id[x])]
+        against_users = len({q.get("author_hash") or q["quote_id"] for q in against})
+        share = against_users / (users + against_users) if users + against_users else 0
+        conf = cfg["insight_confidence"]
+        ins["confidence"] = next((lvl for lvl in ("high", "medium") if users >= conf[lvl]["min_users"]
+                                  and len(types) >= conf[lvl]["min_source_types"]
+                                  and share <= conf[lvl]["max_counter_share"]), "low")
         ins["evidence"] = {
+            "counter_users": against_users,
+            "counter_share": round(share, 2),
             "usable_quotes": len(counted),
             "unique_users": users,
             "avg_intensity": round(avg, 2),
@@ -92,6 +118,9 @@ def score(insights, quotes, cfg):
         elif not counted:
             ins["decision"] = "park"
             ins["evidence"]["park_reason"] = "needs fresh evidence: no usable quote under 24 months"
+        elif counter and share >= conf["contested_counter_share"]:
+            ins["decision"] = "park"
+            ins["evidence"]["park_reason"] = f"contested: {against_users} of {users + against_users} people point the other way"
         elif len(types) < min_types:
             ins["decision"] = "park"
             ins["evidence"]["park_reason"] = f"{len(types)} source type(s), need {min_types}"
@@ -132,7 +161,7 @@ def main(argv=None):
     for ins in sorted(insights, key=lambda i: -i["score"])[:10]:
         ev = ins["evidence"]
         print(f"  {ins['insight_id']}: {ins['score']} -> {ins['decision']} ({ev['usable_quotes']} quotes, "
-              f"{len(ins['source_types'])} source types){' - ' + ev['park_reason'] if 'park_reason' in ev else ''}")
+              f"{len(ins['source_types'])} source types, confidence {ins['confidence']}){' - ' + ev['park_reason'] if 'park_reason' in ev else ''}")
     return 0
 
 

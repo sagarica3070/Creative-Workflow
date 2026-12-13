@@ -31,7 +31,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from lib import squash, TAG_RE, ROOT, STEP_OUTPUTS, WorkflowError, load_config, load_json, normalize_text, tags_in
+from lib import squash, TAG_RE, ROOT, STEP_OUTPUTS, WorkflowError, category, load_config, load_json, normalize_text, tags_in
 
 PY = sys.executable
 JUDGMENT = re.compile(r"(?<![\w-])(strongest|best|main|key|top|recommend\w*|likely|most important|weakest)(?![\w-])", re.I)
@@ -275,9 +275,9 @@ def step_scripts(cfg, step, proj):
                 cands = list(csv.DictReader(f))
             with open(st / "tagging" / "ads_tags.csv", encoding="utf-8", newline="") as f:
                 tags = list(csv.DictReader(f))
-            col = cfg["collection"]
+            cat = category(cfg)
             recs, errs = merge_ads.build(cands, tags, cfg["competitor_winner_min_days"],
-                                         col.get("ads_keep_pattern", r"\bblush\b"), col.get("ads_other_products_pattern"))
+                                         cat["ads_keep_pattern"], cat.get("ads_other_products_pattern"))
             probs += [f"merge_ads: {e}" for e in errs]
             if not errs and (st / "competitors.json").exists() and recs != load_json(st / "competitors.json"):
                 probs.append("competitors.json differs from merge_ads.py output; rerun merge_ads.py")
@@ -352,7 +352,7 @@ def faithful_wording(cfg, step, report_text):
     """Every step: words must say only what their source says.
     - tags: only the tag kinds in CLAUDE.md ([AC05] is not one; cite the fact [T07] instead)
     - a line citing only competitor ads must be about those ads (no borrowed IDs)
-    - a product type named next to a quote (lipstick, lip balm...) must be in that quote
+    - a product type named next to a quote (project.json category.product_type_terms) must be in that quote
     - product wording taken from a fact must be an allowed claim, word for word"""
     st, probs = cfg["_state_dir"], []
     rd = lambda n: load_json(st / f"{n}.json") if (st / f"{n}.json").exists() else []
@@ -374,7 +374,7 @@ def faithful_wording(cfg, step, report_text):
     settings_words = {str(v).lower().rstrip("0").rstrip(".") if isinstance(v, float) else str(v).lower()
                       for v in cfg.values() if isinstance(v, (int, float, str)) and not isinstance(v, bool)} - {""}
     settings_words = {w for w in settings_words if len(w) >= 2 and not w.startswith(("c:", "d:", "/"))}
-    terms = [t for t in cfg.get("product_type_terms") or [] if t.lower() not in name]  # our own product is not a quote's
+    terms = [t for t in category(cfg)["product_type_terms"] if t.lower() not in name]  # our own product is not a quote's
     tpat = re.compile(r"\b(" + "|".join(re.escape(t) for t in sorted(terms, key=len, reverse=True)) + r")(?:e?s)?\b", re.I) if terms else None
     ok_text = " ".join([name] + [c["claim_text"] for c in rd("allowed_claims") if c.get("asci_status") == "pass"])
     ok_words = set(WORD.findall(ok_text.lower()))

@@ -6,5 +6,21 @@
   "currency": "INR",
   "target_cpa": 500,
   "test_budget": 5000,
-  "region": "India"
+  "region": "India",
+  "category": {
+    "name": "vitamin C serum",
+    "ads_keep_pattern": "\\b(serums?|vitamin c|dark spots?|pigmentation|glow)\\b",
+    "ads_other_products_pattern": "\\b(sunscreen|moisturi[sz]er|face wash|cleanser|toner|lip\\w*|foundation)\\b",
+    "product_type_terms": [
+      "serum",
+      "vitamin c serum",
+      "niacinamide serum",
+      "sunscreen",
+      "moisturiser",
+      "moisturizer",
+      "face wash",
+      "toner",
+      "face oil"
+    ]
+  }
 }

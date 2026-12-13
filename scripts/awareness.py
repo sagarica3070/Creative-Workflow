@@ -31,7 +31,7 @@ OPENING = {
     "UN": ("They live with it and do not see a problem yet",
            "Open on the everyday moment, in their words; name the problem only after that",
            "quotes about the moment it happens"),
-    "PA": ("They know their blush fails, but have not hunted for a fix",
+    "PA": ("They know they have the problem, but have not hunted for a fix",
            "Show the problem in their words first, then the product",
            "quotes describing the problem"),
     "SA": ("They have already tried fixes",
