@@ -36,6 +36,9 @@ SCRIPTS = {
         "merge_ads.py: competitor claims must appear word for word in the ad",
         "step1_stats.py / count_terms.py: every number in the report"],
     2: ["score_insights.py: totals, frequency and intensity scores and the decision are computed, not judged",
+        "score_insights.py: refuses an insight without its evidence against (opposing quotes or what was searched, "
+        "other explanations, what would confirm it); counts people for and against to set confidence; parks "
+        "contested insights",
         "precheck.py: re-runs the scoring on a copy and requires an identical result"],
     3: ["check_concepts.py: each concept has a persona backed by enough quotes, one insight, one angle, one proof",
         "check_claims.py: only approved claims, matched by script"],
@@ -119,11 +122,34 @@ def checked_section(cfg, step):
     out += ["", "**Judged by AI (opinions, with the evidence cited next to them)**"]
     out.append({0: "- Which facts become ad claims, and their wording (every claim cites the facts behind it).",
                 1: "- Which posts are relevant, the building blocks (Ingredients) and the 1-3 intensity of each quote.",
-                2: "- Grouping quotes into insights, their wording, and 3 of the 5 scores (marked above).",
+                2: "- Grouping quotes into insights, their wording, 3 of the 5 scores (marked above), which quotes point "
+                   "the other way, and the other possible explanations. The checker searches for opposing quotes the AI left out.",
                 3: "- Personas, angles and the proof chosen for each concept.",
                 4: "- Hook wording (from quotes) and the format of each ad.",
                 5: "- The wording of each message, voiceover and shot."}[step])
     return out
+
+
+def pattern_words(p):
+    """A regex filter as plain words: '\\b(widgets?|gadget)\\b' -> 'widgets, gadget'."""
+    p = re.sub(r"\\b|\\w\*|\\w\+|\(\?:|[()?^$]", "", p or "")
+    p = re.sub(r"\[([^\]])[^\]]*\]", r"\1", p)  # [sz] -> s
+    return ", ".join(dict.fromkeys(w.strip() for w in p.split("|") if w.strip())) or "-"
+
+
+def category_section(cfg):
+    c = cfg.get("category") or {}
+    if not c:
+        return ["", "## Product category", "Not set yet: research cannot start until it is (see the start step)."]
+    return ["", f"## Product category: {c.get('name', '-')}",
+            "These words tell the research what counts as your category. They were proposed by the AI from the",
+            "product page and can be changed in `projects/<project>/project.json` (\"category\"). If they are too",
+            "narrow, competitor ads and quotes are missed; too wide, and unrelated products creep in.", "",
+            "| Setting | What it does | Current words |", "|---|---|---|",
+            f"| Category name | Used in page headings and searches | {c.get('name', '-')} |",
+            f"| Ads about the category | A competitor ad is kept only if it mentions one of these | {pattern_words(c.get('ads_keep_pattern'))} |",
+            f"| Other products in ads | A claim about one of these (in a mixed ad) is not counted as a category claim | {pattern_words(c.get('ads_other_products_pattern'))} |",
+            f"| Product names | A quote may only be described with a product name it actually uses | {', '.join(c.get('product_type_terms') or []) or '-'} |"]
 
 
 def page_step0(cfg, st):
@@ -142,6 +168,7 @@ def page_step0(cfg, st):
         out += [f"- {c['claim_id']} \"{c['claim_text']}\" ({c.get('asci_status')})" for c in bad]
     out += ["", "## Proof we can show", "", "| ID | Kind | What it is | Have it now | Allowed before we have reviews/stats |", "|---|---|---|---|---|"]
     out += [f"| {p['proof_id']} | {p['proof_type']} | {oneline(p['description'], 120)} | {'yes' if p.get('available') else 'no'} | {'yes' if p.get('cold_start_allowed') else 'no'} |" for p in proof]
+    out += category_section(cfg)
     sec = Counter(s["section"] for s in lp)
     out += ["", f"## Product page saved ({len(lp)} sections, captured {lp[0]['captured_date'] if lp else '-'})",
             "Sections: " + ", ".join(f"{k} {v}" for k, v in sec.items()) + ".",
@@ -181,7 +208,9 @@ def page_step1(cfg, st):
             out += quote_md(q, 220)
     win = [c for c in ads if c.get("is_winner")]
     out += ["", f"## Competitor ads ({len(ads)} about {(cfg.get('category') or {}).get('name', 'the category')}, {len(win)} running 60+ days)", "",
-            "Ads running 60+ days are probably working for that brand.", "",
+            "Ads running 60+ days are probably working for that brand. Only ads mentioning the category words "
+            f"({pattern_words((cfg.get('category') or {}).get('ads_keep_pattern'))}) were kept; if some seem missing, "
+            "widen those words (see the product page, 'Product category').", "",
             "| ID | Brand | What it argues | Claims (exact) | Days running |", "|---|---|---|---|---|"]
     out += [f"| {c['competitor_id']} | {c['brand'].strip()} | {oneline(c.get('angle'), 60)} | {oneline('; '.join(c.get('claims_made') or []), 80) or '-'} | {c.get('days_live')}{' (likely working)' if c.get('is_winner') else ''} |" for c in ads]
     out += ["", "## What to do next (by hand, if no AI is available)",

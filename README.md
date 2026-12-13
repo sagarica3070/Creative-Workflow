@@ -82,6 +82,21 @@ act on without AI, and a note on how it was checked.
 - **Old evidence is flagged.** Only recent quotes can become ad wording.
 - **You hold every approval.** Recorded only from your own words in chat.
 
+## Words you will see on the pages
+
+| Word | What it means |
+|---|---|
+| **Quote** | One customer's exact words from a public post, with its link and date. Never edited. |
+| **Insight** | A problem many customers describe: who has it, what they want, what goes wrong, and why. |
+| **Evidence against** | Customers who say the opposite of an insight. The AI must look for them as hard as for support; if it finds none, it says what it searched. |
+| **Other explanations** | Other ways to read the same quotes (another cause, another want). If one seems more likely to you, don't approve the insight. |
+| **Confidence** | High, medium or low. Counted by a script from how many people back the insight, how many kinds of source, and how many disagree. |
+| **Contested** | As many people contradict the insight as support it. It is parked: no ads are built on it. |
+| **Product category** | The words that say what counts as your kind of product (e.g. "vitamin C serum"). They decide which competitor ads and product names the research keeps. Set per project at the start; shown on the product page. |
+| **Persona / Angle / Concept** | Who the ad is for / the argument it makes / persona + angle + the visual proof it shows. |
+| **Hook** | The first 3 seconds or first line of an ad, built from customers' own words. |
+| **Checkpoint** | A point where the run stops until you approve, in your own words. |
+
 ## Using other AI agents
 
 The workflow is plain files: Python scripts, Markdown instructions and JSON state. Any coding agent

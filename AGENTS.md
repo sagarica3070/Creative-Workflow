@@ -20,6 +20,8 @@ guardrails, report format. They apply to you exactly as written, whatever agent 
    `.claude/skills/creative-run/SKILL.md`. Do exactly that, then run it again.
 3. To start a new project, follow the "start" command in `.claude/skills/creative-run/SKILL.md`:
    ask the user for brand, product, product page, currency, target CPA, budget and region. Never invent them.
+   Then propose the product category words (SKILL.md, start step 1) from the product page, show them in a
+   short table, and save them in project.json "category". Research will not start without them.
 
 ## Translating Claude Code terms
 | SKILL.md says | Do this |

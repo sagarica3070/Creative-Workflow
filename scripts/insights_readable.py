@@ -80,6 +80,11 @@ def render(cfg, insights, quotes, facts, claims, ads):
            f"below {th['test_one_concept']}, or a problem our product cannot solve, = PARKED.", "",
            "**Confidence** (counted by a script): how many people back the insight, from how many kinds of source,",
            "and how many say the opposite. High = many people, several kinds of source, almost nobody disagreeing.", "",
+           "", "**Evidence against** (shown under each insight): the AI must also look for customers who say the",
+           "opposite, and list other ways the same quotes could be read. This guards against seeing a pattern that",
+           "is not there. An insight that as many people contradict as support is **contested** and parked.",
+           "**Other explanations** are other causes or wants that could explain the same words; if one seems more",
+           "likely to you, do not approve the insight, or ask for the research listed under 'What would confirm it'.", "",
            "| Insight | Decision | Score | Confidence | In one line |", "|---|---|---|---|---|"]
     order = sorted(insights, key=lambda i: (["make_ads", "test_one_concept", "park"].index(i["decision"]), -i["score"]))
     for ins in order:
