@@ -7,6 +7,71 @@ a product fact, or a competitor record.
 
 Rules: [docs/workflow.md](docs/workflow.md). Agent rules: [CLAUDE.md](CLAUDE.md).
 
+## What you need
+
+| Need | Why | Cost |
+|---|---|---|
+| **Claude Code** (CLI, desktop app or IDE) | Runs the skill and the step agents | Your Claude plan |
+| **Python 3.10+** | The scripts do all counting, checking and scoring. No packages to install. | Free |
+| **A Firecrawl API key** (required) | The web scraper. It reads your product page, collects reviews from Flipkart, Nykaa, Reddit and other sites, and looks up competitors' Meta ads (Ad Library, through Firecrawl's Adyntel data provider). Without it, Step 1 cannot run. | Free plan works for a test run; a typical run uses 150-300 credits |
+| **Your brand documents** | Labels, ingredient list, test reports: the only source for product claims | - |
+
+**Optional:** the Firecrawl connector (MCP) in Claude, or a browser tool. If a site blocks the
+script, the run tries these before dropping that source. Some Firecrawl data providers ask you to
+accept their terms once in the Firecrawl dashboard; the run tells you if so.
+
+You are told about the key at the start, too: `/creative-run start` checks for it and, if it is
+missing, explains where to get it before anything else runs.
+
+## How it works
+
+```mermaid
+flowchart TD
+    IN["Your inputs: product page link + brand documents"] --> S0
+    S0["Step 0 - Product truth<br/>facts, allowed claims, proof we can film"] --> S1A
+    S1A["Step 1A - Source plan<br/>finds review sites, test-collects one page each"] --> C1{{"You approve sources"}}
+    C1 --> S1B["Step 1B - Collect and tag<br/>reviews saved word for word, tagged by meaning"]
+    S1B --> C2{{"You spot-check 10% of tags"}}
+    C2 --> V1["Verifier checks Step 1"] --> G{"Enough evidence?"}
+    G -- "No: collect more" --> S1B
+    G -- Yes --> S2["Step 2 - Insights<br/>patterns across many quotes, scored"]
+    S2 --> V2["Verifier"] --> C3{{"You approve insights"}}
+    C3 --> S3["Step 3 - Strategy<br/>personas, angles, concepts"]
+    S3 --> V3["Verifier"] --> C4{{"You approve concepts"}}
+    C4 --> S4["Step 4 - Ad versions<br/>10-20 hooks per concept, sized to budget"]
+    S4 --> S5["Step 5 - Briefs and scripts<br/>one brief per ad, hooks H1-H3, shot list"]
+    S5 --> V5["Verifier"] --> C5{{"You approve briefs"}}
+    C5 --> OUT["Ready to film and test"]
+    OUT -.-> S6["Step 6 - Test and learn (not built yet)"]
+```
+
+Hexagons are your decisions. The run stops at each one until you approve in chat.
+A verifier agent re-checks every output against its source before you see it; if it fails,
+the step is redone (with a retry limit) and you see what failed.
+
+| Step | What happens | What you get | Your decision |
+|---|---|---|---|
+| 0. Product truth | Reads the product page and your brand documents | Fact sheet, the only claims ads may make, proof that can be filmed | - |
+| 1A. Source plan | Searches the whole category; test-collects one page of each source | List of sources with yield and credit estimate | Which sources to collect |
+| 1B. Research | Collects reviews and competitor ads; tags each quote (moment, words, failed attempt, belief, desire, objection) | Verified quote table | Spot-check a 10% sample of tags |
+| 2. Insights | Groups quotes into patterns, scores them with fixed rules | Ranked insights, each backed by several quotes from several kinds of source | Which insights to use |
+| 3. Strategy | Builds buyer groups, angles and concepts (Persona + Angle + Visual proof) | Ranked concepts | Which concepts to make |
+| 4. Ad versions | Writes hooks in customers' own words; checks every claim; fits the set to your budget | Ad versions, named and selected | - |
+| 5. Briefs | One brief per ad: single message, three hooks, shot list, script | Briefs and scripts ready to film | Approve the briefs |
+| 6. Test and learn | Reads ad results and decides what to keep, change or drop | Not built yet | - |
+
+Every step also writes a plain-language page for a non-technical reviewer, with a table you can
+act on without AI, and a note on how it was checked.
+
+### Guardrails that stay on the whole way
+
+- **Customer words are never changed.** Quotes are saved exactly as written and matched word for word against the saved page.
+- **Scripts count, AI judges.** Counts, scores, dedupe and claim matching are done by scripts, never by the model.
+- **Every line is tagged to its source.** A quote, product fact, competitor ad or a marked assumption. Untagged lines fail the step.
+- **Only approved claims in ads.** Checked by script against the allowed-claims list, plus an advertising-standards checklist (no cure/treat/heal, no unproven "clinically proven").
+- **Old evidence is flagged.** Only recent quotes can become ad wording.
+- **You hold every approval.** Recorded only from your own words in chat.
+
 ## Setup (once, about 5 minutes)
 
 1. **Python 3.10+** on your PATH (`python --version`). No packages to install.
