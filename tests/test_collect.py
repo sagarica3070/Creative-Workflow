@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-os.environ["CREATIVE_PROJECT"] = "nutra-axis"
+os.environ["CREATIVE_PROJECT"] = "demo-serum"
 
 import collect  # noqa: E402
 import ingest_quotes  # noqa: E402
@@ -467,14 +467,14 @@ class TestFaithfulWording(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             st = Path(d)
             w = lambda n, rows: (st / f"{n}.json").write_text(json.dumps(rows), encoding="utf-8")
-            w("quotes", [{"quote_id": "Q015", "quote_verbatim": "It was too chatak for my lips so i started using it as a blush."}])
+            w("quotes", [{"quote_id": "Q015", "quote_verbatim": "It was too bright for my lips so i started using it as a blush."}])
             w("competitors", [{"competitor_id": "C001", "brand": "Blue Heaven", "angle": "delivery in 10 minutes"}])
             w("allowed_claims", [{"claim_id": "AC01", "claim_text": "A lightweight liquid blush", "asci_status": "pass"}])
             w("truth_sheet", [{"fact_id": "T09", "statement": "Lightweight formula that sits on skin without feeling sticky or heavy."}])
-            w("concepts", [{"concept_id": "CN03", "angle": "you use a lipstick that was too chatak for your lips",
+            w("concepts", [{"concept_id": "CN03", "angle": "you use a lipstick that was too bright for your lips",
                             "persona_quote_ids": ["Q015"]},
                            {"concept_id": "CN01", "angle": "a lightweight liquid blush that sits on skin without feeling sticky"}])
-            cfg = {"_state_dir": st, "brand": "IMPERA", "product": "Heart Liquid Blush",
+            cfg = {"_state_dir": st, "brand": "Demo Blush Co", "product": "Demo Liquid Blush",
                    "product_type_terms": ["lipstick", "lip balm", "liquid blush"]}
             report = ("## Gaps and risks\n- Keep to designed for long-lasting wear. [ZZ05]\n"
                       "- Never name competitors in the angles. [C001]\n- Q015 used a lipstick as blush. [Q015]\n"
@@ -491,9 +491,9 @@ class TestFaithfulWording(unittest.TestCase):
 class TestContextAndAwareness(unittest.TestCase):
     def test_context_attached_only_to_excerpts(self):
         import quote_context
-        quotes = [{"quote_id": "Q1", "quote_verbatim": "It was too chatak for my lips", "source_url": "u"},
+        quotes = [{"quote_id": "Q1", "quote_verbatim": "It was too bright for my lips", "source_url": "u"},
                   {"quote_id": "Q2", "quote_verbatim": "Whole comment.", "source_url": "v"}]
-        cands = [{"quote_verbatim": "I use a lip balm as blush. It was too chatak for my lips", "source_url": "u"},
+        cands = [{"quote_verbatim": "I use a lip balm as blush. It was too bright for my lips", "source_url": "u"},
                  {"quote_verbatim": "Whole comment.", "source_url": "v"}]
         self.assertEqual(quote_context.attach(quotes, cands), 1)
         self.assertIn("lip balm", quotes[0]["context"])
@@ -506,7 +506,7 @@ class TestContextAndAwareness(unittest.TestCase):
         quotes = [q("Q1", ["failed_attempt"]), q("Q2", ["failed_attempt"]), q("Q3", ["objection"]),
                   q("Q4", ["desire"]), q("Q5", ["words"]), q("Q6", ["moment"], "brand_reviews")]
         c = awareness.apply([{"concept_id": "CN1", "persona_quote_ids": ["Q1", "Q2", "Q3"]},
-                             {"concept_id": "CN2", "persona_quote_ids": ["Q1", "Q3", "Q5", "Q6"]}], quotes, "IMPERA", 0.5)
+                             {"concept_id": "CN2", "persona_quote_ids": ["Q1", "Q3", "Q5", "Q6"]}], quotes, "Demo Blush Co", 0.5)
         self.assertEqual(c[0]["awareness"], "SA")
         self.assertIn("2 of 3", c[0]["awareness_basis"])
         self.assertEqual(c[1]["awareness"], "UN")  # four-way tie: least aware stage, marked mixed

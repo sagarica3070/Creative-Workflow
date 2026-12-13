@@ -1,7 +1,7 @@
 """Fail-fast gate: validate state files against schemas/ and check cross-file IDs.
 
 Usage:
-  python scripts/validate_state.py --step 3 [--project nutra-axis]         # everything Step 3 needs (outputs of Steps 0-2)
+  python scripts/validate_state.py --step 3 [--project my-product]         # everything Step 3 needs (outputs of Steps 0-2)
   python scripts/validate_state.py quotes insights   # named files
 Exit code 1 and a list of errors if anything is missing or invalid.
 """

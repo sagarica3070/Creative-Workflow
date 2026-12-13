@@ -15,7 +15,7 @@ approve only works while that step is awaiting_approval. IDs must be among the c
 candidates; the rest are recorded as rejected. spot_check: approved = sampled tags marked
 correct; the rest count as errors and the spot check must pass settings.spot_check_max_error_rate.
 
-Usage: python scripts/record_approval.py [--project nutra-axis] approve insights I01,I03 --notes "..."
+Usage: python scripts/record_approval.py [--project my-product] approve insights I01,I03 --notes "..."
 """
 import argparse
 import sys

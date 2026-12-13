@@ -1,7 +1,7 @@
 """Copy the shareable workflow (skill, agents, scripts, schemas, rules, tests) into a clean folder
 that is its own git repo, check it, commit it, and push it if a remote is set.
 
-Never copied: raw/, state/, .env, real project configs. Run it again after any change to publish
+Never copied: raw/, state/, .env, real project configs; refuses if a shared file names a real project. Run it again after any change to publish
 the newer version as a new commit (history is kept; nothing is force-pushed).
 
 Usage:
@@ -9,6 +9,7 @@ Usage:
   python scripts/publish_skill.py --remote https://github.com/<you>/<repo>.git   # first time only
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -23,8 +24,21 @@ SHARE = [
     ".claude/skills", ".claude/agents", "scripts", "schemas", "tests",
     "docs/workflow.md", "docs/report_rules.md",
     "settings.json", "CLAUDE.md", "README.md", ".gitignore",
-    "projects/nutra-axis/project.json",  # test project the tests use; not a real brand
+    "AGENTS.md", ".cursor/commands", ".github/prompts", "examples",  # other AI agents; sample run
+    "projects/demo-serum/project.json",  # made-up test project the tests use
 ]
+DEMO_PROJECT = "demo-serum"
+
+
+def private_names():
+    """Brand and product names of the real projects in projects/: none may appear in a shared file."""
+    names = set()
+    for f in (ROOT / "projects").glob("*/project.json"):
+        if f.parent.name == DEMO_PROJECT:
+            continue
+        cfg = json.loads(f.read_text(encoding="utf-8"))
+        names |= {f.parent.name} | {str(cfg.get(k, "")) for k in ("brand", "product")}
+    return {n.lower() for n in names if len(n) >= 4}
 KEEP_DIRS = ["projects", "state", "raw"]  # published empty, so the layout is there
 SKIP = {"__pycache__", ".pytest_cache"}
 SECRET = re.compile(r"fc-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|github_pat_\w{20,}")  # real-looking keys only
@@ -75,7 +89,7 @@ def main():
     for item in out.iterdir():
         if item.name != ".git":
             shutil.rmtree(item) if item.is_dir() else item.unlink()
-    leaks, n, secrets = [], 0, env_values()
+    leaks, n, secrets, private = [], 0, env_values(), private_names()
     for f in files_to_share():
         rel = f.relative_to(ROOT)
         dest = out / rel
@@ -86,13 +100,17 @@ def main():
             text = f.read_text(encoding="utf-8")
             if SECRET.search(text) or any(v in text for v in secrets):
                 leaks.append(str(rel))
+            low = text.lower()
+            named = sorted(p for p in private if p in low)
+            if named:
+                leaks.append(f"{rel} names a real project ({', '.join(named)})")
         except UnicodeDecodeError:
             pass
     for d in KEEP_DIRS:
         (out / d).mkdir(exist_ok=True)
         (out / d / ".gitkeep").touch()
     if leaks:
-        sys.exit(f"publish_skill: possible secret in {leaks}; nothing committed")
+        sys.exit(f"publish_skill: possible secret or real project data in {leaks}; nothing committed")
 
     # The published copy must work on its own: run its tests there.
     t = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"],

@@ -1,9 +1,10 @@
 # Creative strategy workflow (accuracy-first version)
 
 Source of truth for every agent and script.
-Turns real customer evidence into tested ads in 7 steps (0–6), with guardrails that stop agents
-from inventing facts, misreading terms or passing broken data between steps.
-Where this file and an agent file disagree, this file wins; see docs/sync_status.md.
+Turns real customer evidence into research-backed concepts and production-ready ad briefs (Steps 0–5),
+with guardrails that stop agents from inventing facts, misreading terms or passing broken data between
+steps. Step 6 (reading ad results) is planned, not built.
+Where this file and an agent file disagree, this file wins.
 
 ## Part A: Ground rules for every step
 
@@ -106,7 +107,8 @@ Output: truth_sheet (T-IDs), allowed_claims, proof_inventory, landing_page_snaps
 Collect real customer evidence for the 6 ingredients, plus competitor claims. Research covers the
 whole category (competitors' buyers, other blush formats), not only our product: the category shows
 the problem; our own reviews supply proof, hook wording and a reality check (about 15% own / 85% category).
-1. Collect raw data (scraped via Apify or pasted) into raw/ files. The AI never types quotes itself.
+1. Collect raw data with scripts/collect.py (Firecrawl API) into raw/ files. The AI never types quotes itself,
+   and the user is never asked to paste reviews.
 2. Strip usernames. Keep source URL, platform, date, thread ID, region and region confidence
    (confirmed, inferred or unknown).
 3. Verify quotes (script): every quote must appear word for word in a raw file, or it is rejected.
@@ -160,19 +162,20 @@ guessed from language or slang; unknown otherwise. Never present an inferred reg
 Tools
 | Tool | Free limit | Use for |
 |---|---|---|
-| Firecrawl API via scripts/collect.py | 1,000 credits per month | Flipkart reviews, Reddit threads, Nykaa pages, web search (in use) |
-| Apify | $5 of usage per month | Not wired in yet (Instagram comments, YouTube) |
-| Web search | Included in Claude | Finding sources for the source plan |
+| Firecrawl API via scripts/collect.py | Free plan credits per month | Flipkart reviews, Reddit threads, Nykaa pages, product page, web search for the source plan |
+| Firecrawl data provider Adyntel via collect.py ads | Same credits | Competitor Meta ads (Ad Library) |
+| Firecrawl connector or a browser tool, if the agent has one | - | Fallback when a site blocks the script |
+Not supported yet: Instagram comments and YouTube comments.
 Manual paste is not used: collection is automatic, and the user is never asked to copy reviews.
 
-Free-plan rules (Apify $5 per month)
-1. Scrape one primary source: the platform with the most reviews for the category.
-2. Get the second source type through Firecrawl or manual paste, so Step 2's two-source-type rule holds.
-3. Run a 10-result test first and check that date, URL and region fields come back before the full run.
-4. Set a maximum-results cap on every run (default 200).
-5. Scrape competitor products' reviews and filter to 2–4 star ratings where the scraper allows.
-6. Save raw files once and reuse them across batches; don't re-scrape a source inside the refresh window.
-7. Log the credits used per run in the step report.
+Collection rules
+1. Each source is test-collected first (collect.py try / run --test) and kept only if it returns usable rows
+   with date, URL and region fields.
+2. At least two source types, so Step 2's two-source-type rule holds.
+3. Every run has a credit cap (settings.collection.max_credits); the plan shows the estimate first.
+4. Competitor products' reviews are kept only inside settings.collection.competitor_stars (2–4 stars by default).
+5. Raw files are saved once and reused across batches; saved pages are never paid for twice.
+6. Credits used per run are logged (raw/<project>/credit_log.csv) and reported in the step report.
 
 Data age rule: recent quotes carry full weight; quotes older than 24 months only support what recent
 quotes already show.

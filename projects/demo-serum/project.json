@@ -1,0 +1,10 @@
+{
+  "_note": "Made-up test project used by tests/. Not a real brand; every value is a placeholder.",
+  "brand": "Demo Serum Co",
+  "product": "Demo Hydrating Serum",
+  "product_url": "https://example.com/products/demo-hydrating-serum",
+  "currency": "INR",
+  "target_cpa": 500,
+  "test_budget": 5000,
+  "region": "India"
+}

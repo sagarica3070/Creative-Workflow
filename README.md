@@ -1,7 +1,10 @@
 # Creative strategy workflow (accuracy-first)
 
-Turns real customer evidence into tested ad briefs, in Claude Code. You give it a product page
-and brand documents; it researches the whole category, finds insights, and writes briefs.
+Turns real customer evidence into research-backed creative concepts and production-ready ad briefs.
+Built for Claude Code; other coding agents can run it too (see [Using other AI agents](#using-other-ai-agents)).
+Step 6, reading ad results to improve the next round, is planned and not built yet.
+
+You give it a product page and brand documents; it researches the whole category, finds insights, and writes briefs.
 You approve at each checkpoint. Nothing is invented: every line traces back to a customer quote,
 a product fact, or a competitor record.
 
@@ -77,6 +80,33 @@ act on without AI, and a note on how it was checked.
 - **Old evidence is flagged.** Only recent quotes can become ad wording.
 - **You hold every approval.** Recorded only from your own words in chat.
 
+## Using other AI agents
+
+The workflow is plain files: Python scripts, Markdown instructions and JSON state. Any coding agent
+that can read files and run Python can run it. Claude Code has the smoothest path because it has
+subagents and slash commands; other agents follow [AGENTS.md](AGENTS.md), which maps those to what
+they have.
+
+| Agent | How you start | Steps run as | Status |
+|---|---|---|---|
+| **Claude Code** | `/creative-run start my-product` | One subagent per step, started automatically | Tested end to end on a real product |
+| **Cursor** | `/creative-run my-product start` (from `.cursor/commands/`) or just ask | You open a new chat per step when told | Instructions provided, not yet tested |
+| **GitHub Copilot (VS Code)** | `/creative-run` prompt (from `.github/prompts/`) or just ask | You open a new chat per step when told | Instructions provided, not yet tested |
+| **Codex, Gemini CLI, others** | Ask: "start the creative workflow for my-product" (they read AGENTS.md) | You open a new chat per step when told | Instructions provided, not yet tested |
+
+How it works without subagents: `python scripts/next_step.py --project my-product` prints the next
+action in plain words (which instruction file to follow, what to paste into a new chat, which checks
+to run). It reads the same run order Claude Code uses, so both paths stay in step. The checks
+themselves are scripts, so they behave the same in every agent. The one difference: in a single chat,
+the independent checker must be opened in a **new chat**, or it would be checking its own work.
+
+## What has been tested
+
+- **Scripts:** 114 automated tests on made-up data (`python -m unittest discover -s tests`).
+- **Full run:** one real product (a liquid blush sold in India), Steps 0 to 5, in Claude Code, with
+  every checkpoint reviewed by a person.
+- **Not yet:** other product categories, other regions, and full runs in other agents.
+
 ## Setup (once, about 5 minutes)
 
 1. **Python 3.10+** on your PATH (`python --version`). No packages to install.
@@ -130,7 +160,8 @@ Step 1 run uses 150-300 credits. The source plan shows the estimate before anyth
 `raw/<project>/` inputs as collected (never edited) · `state/<project>/` step outputs ·
 `scripts/` deterministic tools (`python -m unittest discover -s tests` runs the tests) ·
 `schemas/` file formats · `projects/<project>/project.json` brand settings ·
-`.claude/agents/` step agents · `.claude/skills/creative-run/` the orchestrator.
+`.claude/agents/` step agents · `.claude/skills/creative-run/` the orchestrator ·
+`AGENTS.md` how other AI agents run it · `examples/` a sample run on made-up data.
 
 ## Use this in your own folder
 

@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-os.environ["CREATIVE_PROJECT"] = "nutra-axis"  # test project; never the live one
+os.environ["CREATIVE_PROJECT"] = "demo-serum"  # test project; never the live one
 
 import check_claims  # noqa: E402
 import check_concepts  # noqa: E402
@@ -68,14 +68,14 @@ def by_id(records, key="quote_id"):
 
 class TestLib(unittest.TestCase):
     def test_per_project_dirs(self):
-        self.assertEqual(CFG["_state_dir"], ROOT / "state" / "nutra-axis")
-        self.assertEqual(CFG["_raw_dir"], ROOT / "raw" / "nutra-axis")
-        self.assertEqual(lib.project_dirs(root=ROOT)[0], "nutra-axis")
+        self.assertEqual(CFG["_state_dir"], ROOT / "state" / "demo-serum")
+        self.assertEqual(CFG["_raw_dir"], ROOT / "raw" / "demo-serum")
+        self.assertEqual(lib.project_dirs(root=ROOT)[0], "demo-serum")
 
     def test_config_merges_project_over_settings(self):
-        self.assertEqual(CFG["brand"], "Nutra Axis")
+        self.assertEqual(CFG["brand"], "Demo Serum Co")
         self.assertEqual(CFG["insight_thresholds"]["make_ads"], 18)
-        self.assertEqual(lib.brand_code(CFG), "NA")
+        self.assertEqual(lib.brand_code(CFG), "DSC")
 
     def test_age_band_boundaries(self):
         self.assertEqual(lib.age_band(date(2025, 12, 12), TODAY, CFG), "hooks_ok")      # 11 months
@@ -460,11 +460,11 @@ class TestNameAds(unittest.TestCase):
     def test_names_budget_and_briefs(self):
         vs = [variant("V001"), variant("V002", fmt="UGC", aw="SA")]
         self.assertEqual(name_ads.name_variants(vs, CFG), [])
-        self.assertEqual([v["ad_name"] for v in vs], ["NA_PA_DEMO_CN01_V001", "NA_SA_UGC_CN01_V002"])
+        self.assertEqual([v["ad_name"] for v in vs], ["DSC_PA_DEMO_CN01_V001", "DSC_SA_UGC_CN01_V002"])
         self.assertEqual(name_ads.budget(CFG), (1000, 1500, 5))
         bs = [brief()]
         self.assertEqual(name_ads.apply_briefs(bs, vs, CFG), [])
-        self.assertEqual((bs[0]["ad_name"], bs[0]["min_spend"]), ("NA_PA_DEMO_CN01_V001", 1500))  # budget covers every brief at the top of the range (report_rules 22)
+        self.assertEqual((bs[0]["ad_name"], bs[0]["min_spend"]), ("DSC_PA_DEMO_CN01_V001", 1500))  # budget covers every brief at the top of the range (report_rules 22)
         self.assertEqual(lib.validate(vs, lib.load_schema("ad_variants", ROOT)), [])
         self.assertEqual(lib.validate(bs, lib.load_schema("briefs", ROOT)), [])
 
@@ -586,7 +586,7 @@ class TestValidateState(unittest.TestCase):
 
     def test_step_gate_fails_on_empty_state(self):
         code, text = quiet(validate_state.main, ["--step", "1"])
-        if not (ROOT / "state" / "nutra-axis" / "truth_sheet.json").exists():
+        if not (ROOT / "state" / "demo-serum" / "truth_sheet.json").exists():
             self.assertEqual(code, 1)
             self.assertIn("truth_sheet.json is missing", text)
 
@@ -716,3 +716,33 @@ class TestQualifierOnlyInItsSentence(unittest.TestCase):
         self.assertEqual(precheck.dropped_qualifiers(["sometimes"], "Hate wearing foundation, so most days you go without it?", q), [])
         self.assertEqual(precheck.dropped_qualifiers(["sometimes"], "You mix two shades?", q),
                          ['sometimes (customer wrote: "sometimes i mix two shades.")'])
+
+
+class TestNextStep(unittest.TestCase):
+    """next_step.py lets agents without subagents run the workflow; it must match SKILL.md's run order."""
+
+    def test_run_order_covers_every_step_and_agent_files_exist(self):
+        import next_step
+        rows = next_step.run_order()
+        self.assertEqual(sorted(rows), sorted(next_step.STEPS))
+        for step, (agents, prompts, after) in rows.items():
+            named = [a.split()[0] for a in agents if not a.startswith("COLLECT")]
+            self.assertTrue(named, step)
+            self.assertGreaterEqual(len(prompts), len(named), step)
+            for a in named:
+                self.assertTrue((ROOT / ".claude" / "agents" / f"{a}.md").exists(), a)
+
+    def test_checkpoint_plan_never_approves_for_the_reviewer(self):
+        import next_step
+        st = {"current_step": "step3", "steps": {s: "done" for s in next_step.STEPS}}
+        st["steps"]["step3"] = "awaiting_approval"
+        text = "\n".join(next_step.plan("demo-serum", st, next_step.run_order()))
+        self.assertIn("approve concepts", text)
+        self.assertIn("Never approve for them", text)
+
+    def test_verifier_runs_in_a_new_chat(self):
+        import next_step
+        st = {"current_step": "step2", "steps": {s: "not_started" for s in next_step.STEPS}}
+        text = "\n".join(next_step.plan("demo-serum", st, next_step.run_order()))
+        self.assertIn(".claude/agents/verifier.md", text)
+        self.assertIn("NEW chat", text)

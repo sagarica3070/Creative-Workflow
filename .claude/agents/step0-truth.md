@@ -25,8 +25,9 @@ steps may say about the product must trace to a [T##] fact you record here.
   whether to overwrite them. With a feedback file, update the files to apply it.
 
 ## Process
-1. Landing page snapshot: scrape product_url (Firecrawl scrape; fall back to WebFetch; if
-   both fail, ask the user to save the page text into raw/<project>/brand/landing_page.txt).
+1. Landing page snapshot: scrape product_url (Firecrawl scrape tool, or
+   `python scripts/collect.py --project <project> landing`, which saves the page for you; fall back to WebFetch; if
+   all fail, ask the user to save the page text into raw/<project>/brand/landing_page.txt).
    Save the page text to raw/<project>/brand/landing_page_<YYYY-MM-DD>.txt, then split it into sections
    LP01, LP02... with `section`, `content` copied as on the page, `captured_date`, `url`.
 2. Truth sheet: one fact per row, T01, T02..., `statement`, `category`, `source` (file name

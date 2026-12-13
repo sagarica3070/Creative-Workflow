@@ -123,6 +123,10 @@ same change; a rule only a person can judge says "verifier". tests/test_collect.
     source it names is read; a finding the source does not support is returned as a blocker, never worked
     around. Findings quote the source they rely on so this can be seen.
     Checked by: verifier (wording weakened against its source); precheck dropped_qualifiers (quotes the sentence).
+33. One run order for every agent: agents without subagents or slash commands (AGENTS.md) follow
+    scripts/next_step.py, which reads the run order from SKILL.md, so the two cannot differ. The verifier
+    always runs in a new chat or subagent, and checkpoints are never approved for the user.
+    Checked by: tests TestNextStep (every step and agent file covered, verifier in a new chat, no self-approval).
 
 ## Readable without AI
 15. Every checkpoint comes with a plain-language page a person can act on with no AI help: what

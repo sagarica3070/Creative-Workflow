@@ -23,6 +23,8 @@ Commands:
   run [--test]              fetch everything (--test: first page of each job only)
   search "<query>"          web search saved to raw/<project>/source_checks/ (for Part A)
   probe <url>               one-page scrape saved to raw/<project>/source_checks/ (for Part A)
+  landing [url]             product page (default project.json product_url) saved unchanged to
+                            raw/<project>/brand/landing_page_<date>.txt (for Step 0)
   flipkart "<query>"        Flipkart product search (product_id, price, rating, review count)
   credits                   credits spent per step from raw/<project>/credit_log.csv
   Every command logs its credits; a command refuses to start once the step's cap in
@@ -462,7 +464,7 @@ def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["check", "plan", "run", "search", "probe", "try", "flipkart", "credits", "ads"])
+    ap.add_argument("command", choices=["check", "plan", "run", "search", "probe", "landing", "try", "flipkart", "credits", "ads"])
     ap.add_argument("arg", nargs="?")
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--only", help="run only these sources or jobs, e.g. S09,S10 (a top-up) or S05:2 (redo a failed job)")
@@ -521,6 +523,20 @@ def main(argv=None):
             name = f"{a.command}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             (out / name).write_text(json.dumps({"input": a.arg, "result": res}, ensure_ascii=False, indent=1), encoding="utf-8")
             print(f"saved source_checks/{name}")
+            return 0
+        if a.command == "landing":
+            url = a.arg or cfg.get("product_url")
+            if not url:
+                raise WorkflowError("landing needs a URL or product_url in project.json")
+            data, cr = scrape_page(url)
+            text = data.get("markdown") or ""
+            if not text.strip():
+                raise WorkflowError(f"landing: the page returned no text ({url})")
+            out = cfg["_raw_dir"] / "brand"
+            out.mkdir(parents=True, exist_ok=True)
+            name = f"landing_page_{datetime.now().strftime('%Y-%m-%d')}.txt"
+            (out / name).write_text(text, encoding="utf-8")
+            print(f"saved brand/{name} ({len(text)} characters, {cr} credits)")
             return 0
         if a.command == "flipkart":
             call, cr = alexandria("flipkart-com", "products/search", {"query": a.arg or ""})
