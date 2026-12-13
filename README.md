@@ -27,25 +27,30 @@ missing, explains where to get it before anything else runs.
 
 ```mermaid
 flowchart TD
-    IN["Your inputs: product page link + brand documents"] --> S0
-    S0["Step 0 - Product truth<br/>facts, allowed claims, proof we can film"] --> S1A
-    S1A["Step 1A - Source plan<br/>finds review sites, test-collects one page each"] --> C1{{"You approve sources"}}
-    C1 --> S1B["Step 1B - Collect and tag<br/>reviews saved word for word, tagged by meaning"]
-    S1B --> C2{{"You spot-check 10% of tags"}}
-    C2 --> V1["Verifier checks Step 1"] --> G{"Enough evidence?"}
-    G -- "No: collect more" --> S1B
-    G -- Yes --> S2["Step 2 - Insights<br/>patterns across many quotes, scored"]
-    S2 --> V2["Verifier"] --> C3{{"You approve insights"}}
-    C3 --> S3["Step 3 - Strategy<br/>personas, angles, concepts"]
-    S3 --> V3["Verifier"] --> C4{{"You approve concepts"}}
-    C4 --> S4["Step 4 - Ad versions<br/>10-20 hooks per concept, sized to budget"]
-    S4 --> S5["Step 5 - Briefs and scripts<br/>one brief per ad, hooks H1-H3, shot list"]
-    S5 --> V5["Verifier"] --> C5{{"You approve briefs"}}
-    C5 --> OUT["Ready to film and test"]
-    OUT -.-> S6["Step 6 - Test and learn (not built yet)"]
+    IN[Your inputs: product page link and brand documents] --> S0
+    S0[Step 0. Product truth: facts, allowed claims, proof we can film] --> S1A
+    S1A[Step 1A. Source plan: finds review sites, test-collects one page each] --> C1
+    C1([YOU approve sources]) --> S1B
+    S1B[Step 1B. Collect and tag: reviews saved word for word, tagged by meaning] --> C2
+    C2([YOU spot-check 10 percent of tags]) --> V1
+    V1[Verifier checks Step 1] --> G
+    G{Enough evidence?} -->|No, collect more| S1B
+    G -->|Yes| S2
+    S2[Step 2. Insights: patterns across many quotes, scored] --> V2
+    V2[Verifier] --> C3
+    C3([YOU approve insights]) --> S3
+    S3[Step 3. Strategy: personas, angles, concepts] --> V3
+    V3[Verifier] --> C4
+    C4([YOU approve concepts]) --> S4
+    S4[Step 4. Ad versions: 10 to 20 hooks per concept, sized to budget] --> S5
+    S5[Step 5. Briefs and scripts: one brief per ad, three hooks, shot list] --> V5
+    V5[Verifier] --> C5
+    C5([YOU approve briefs]) --> OUT
+    OUT[Ready to film and test] -.-> S6
+    S6[Step 6. Test and learn: not built yet]
 ```
 
-Hexagons are your decisions. The run stops at each one until you approve in chat.
+Rounded boxes marked YOU are your decisions. The run stops at each one until you approve in chat.
 A verifier agent re-checks every output against its source before you see it; if it fails,
 the step is redone (with a retry limit) and you see what failed.
 
