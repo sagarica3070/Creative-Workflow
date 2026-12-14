@@ -26,6 +26,7 @@ from lib import WorkflowError, load_config, load_json, load_schema, validate, wr
 from spot_check import score as spot_score
 
 STEPS = ["step0", "step1a", "step1b", "step2", "step3", "step4", "step5"]
+STEP_NUMBER = {"step0": 0, "step1a": 1, "step1b": 1, "step2": 2, "step3": 3, "step4": 4, "step5": 5}
 STATUSES = ["not_started", "running", "awaiting_approval", "verifier_failed", "done"]
 # checkpoint -> (step it closes, next step, candidate file, id field, candidate filter)
 CHECKPOINTS = {
@@ -126,6 +127,15 @@ class Tracker:
         if errs:
             raise WorkflowError(f"refusing to write invalid approvals: {errs[0]}")
         write_json(self.approvals_path, log)
+        # A checker verdict or fix log about the old output must not describe the new one (pages and the
+        # "skip VERIFY 1 if it already passed" rule read these files): move them aside, never delete.
+        nums = sorted({STEP_NUMBER[s] for s in later})
+        old = [f for n in nums for f in (self.dir / f"verify_step{n}.md", self.dir / f"fixlog_step{n}.md") if f.exists()]
+        if old:
+            dest = self.dir / "superseded" / now().replace(":", "")[:15]
+            dest.mkdir(parents=True, exist_ok=True)
+            for f in old:
+                f.rename(dest / f.name)
         self.save_status(st)
         return gone
 

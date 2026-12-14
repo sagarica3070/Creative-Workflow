@@ -14,8 +14,8 @@ Rules: [docs/workflow.md](docs/workflow.md). Agent rules: [CLAUDE.md](CLAUDE.md)
 
 | Need | Why | Cost |
 |---|---|---|
-| **Claude Code** (CLI, desktop app or IDE) | Runs the skill and the step agents | Your Claude plan |
-| **Python 3.10+** | The scripts do all counting, checking and scoring. No packages to install. | Free |
+| **An AI coding agent** | Claude Code (smoothest: runs every step for you), or Cursor, GitHub Copilot, Codex, Gemini CLI and others through [AGENTS.md](AGENTS.md) | Your agent's plan |
+| **Python 3.10+** (Windows, macOS or Linux) | The scripts do all counting, checking and scoring. No packages to install. | Free |
 | **A Firecrawl API key** (required) | The web scraper. It reads your product page, collects reviews from Flipkart, Nykaa, Reddit and other sites, and looks up competitors' Meta ads (Ad Library, through Firecrawl's Adyntel data provider). Without it, Step 1 cannot run. | Free plan works for a test run; a typical run uses 150-300 credits |
 | **Your brand documents** | Labels, ingredient list, test reports: the only source for product claims | - |
 
@@ -107,9 +107,9 @@ they have.
 | Agent | How you start | Steps run as | Status |
 |---|---|---|---|
 | **Claude Code** | `/creative-run start my-product` | One subagent per step, started automatically | Tested end to end on a real product |
-| **Cursor** | `/creative-run my-product start` (from `.cursor/commands/`) or just ask | You open a new chat per step when told | Instructions provided, not yet tested |
-| **GitHub Copilot (VS Code)** | `/creative-run` prompt (from `.github/prompts/`) or just ask | You open a new chat per step when told | Instructions provided, not yet tested |
-| **Codex, Gemini CLI, others** | Ask: "start the creative workflow for my-product" (they read AGENTS.md) | You open a new chat per step when told | Instructions provided, not yet tested |
+| **Cursor** | `/creative-run my-product start` (from `.cursor/commands/`) or just ask | You open a new chat per step when told | Same instructions as the tested generic-agent path below; not yet run in Cursor itself |
+| **GitHub Copilot (VS Code)** | `/creative-run` prompt (from `.github/prompts/`) or just ask | You open a new chat per step when told | Same as above; not yet run in Copilot itself |
+| **Codex, Gemini CLI, others** | Ask: "start the creative workflow for my-product" (they read AGENTS.md) | You open a new chat per step when told | Same as above; not yet run in these tools |
 
 How it works without subagents: `python scripts/next_step.py --project my-product` prints the next
 action in plain words (which instruction file to follow, what to paste into a new chat, which checks
@@ -122,14 +122,22 @@ the independent checker must be opened in a **new chat**, or it would be checkin
 - **Scripts:** automated tests on made-up data (`python -m unittest discover -s tests`).
 - **Full run:** one real product (a liquid blush sold in India), Steps 0 to 5, in Claude Code, with
   every checkpoint reviewed by a person.
-- **Not yet:** other product categories, other regions, and full runs in other agents.
+- **Without Claude Code's features:** Step 4 was run by an agent limited to what Cursor or Copilot has
+  (terminal and files only; no subagents, slash commands or connectors), from nothing but the instruction
+  `next_step.py` printed. It passed every check. The unclear instructions it reported were fixed.
+- **Every step's instructions, mechanically:** a test walks a whole run through `next_step.py` and fails if
+  any instruction names a missing file, script or section, or needs a Claude-only feature.
+- **Any machine:** tests fail on syntax newer than Python 3.10, on files not read as UTF-8, and on scripts
+  that start Python by name; `scripts/doctor.py` checks the machine before a run.
+- **Not yet:** a full run inside Cursor, Copilot or Codex themselves (that generic-agent run used Claude
+  as the model), other product categories and other regions.
 - **Any category:** category words (the competitor-ads filter and product names) are set per project at
   start, in `projects/<name>/project.json`, not in shared settings. Only blush has had a full run so far.
 
 ## Setup (once, about 5 minutes)
 
-1. **Python 3.10+** on your PATH (`python --version`). No packages to install.
-2. **Claude Code** (CLI, desktop app or IDE) opened in this folder.
+1. **Python 3.10+** on your PATH (`python --version` or `python3 --version`). No packages to install.
+2. **Your AI agent** opened in this folder (Claude Code, or another agent: see [AGENTS.md](AGENTS.md)).
 3. **A Firecrawl API key.** This is how the workflow reads review sites and Reddit. The free plan
    works for a test run.
    - Sign up at firecrawl.dev, then open **API Keys** and copy your key (it starts with `fc-`).
@@ -137,7 +145,9 @@ the independent checker must be opened in a **new chat**, or it would be checkin
      `FIRECRAWL_API_KEY=fc-your-key-here`
      Or paste the key when `/creative-run start` asks for it, and it writes the file for you.
    - `.env` is git-ignored. Never commit it.
-   - Check it with: `python scripts/collect.py check`
+4. **Check everything at once:** `python scripts/doctor.py`. It checks Python, the files, write access
+   and the key (without printing it), and tells you how to fix any FAIL line. Add `--online` to test the
+   key itself (1 credit). Every agent runs this first anyway.
 
 That's all. You never copy reviews by hand: the scripts collect, save and verify everything.
 

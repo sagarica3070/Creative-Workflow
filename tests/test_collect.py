@@ -713,10 +713,17 @@ class TestReopen(unittest.TestCase):
                 {"checkpoint": "concepts", "approved_ids": ["CN01"], "rejected_ids": [], "notes": "", "result": "approved", "timestamp": "t"},
                 {"checkpoint": "briefs", "approved_ids": ["B001"], "rejected_ids": [], "notes": "", "result": "approved", "timestamp": "t"}]),
                 encoding="utf-8")
+            for f in ("verify_step2.md", "verify_step3.md", "verify_step5.md", "fixlog_step3.md"):
+                (st / f).write_text("PASS", encoding="utf-8")
             t = ra.Tracker({"_state_dir": st, "_project_name": "x"})
             with self.assertRaises(Exception):
                 t.set("step3", "running")
             gone = t.reopen("step3", "visual proof changed")
+            # old checker verdicts for step 3 and later are moved aside, never shown for the new output
+            self.assertFalse((st / "verify_step3.md").exists() or (st / "verify_step5.md").exists()
+                             or (st / "fixlog_step3.md").exists())
+            self.assertTrue((st / "verify_step2.md").exists())
+            self.assertEqual(len(list((st / "superseded").rglob("*.md"))), 3)
             self.assertEqual(sorted(gone), ["briefs", "concepts"])
             self.assertIsNone(t.show("concepts"))
             self.assertEqual(t.show("insights"), ["I01"])

@@ -14,11 +14,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib import WorkflowError, load_config  # noqa: E402
-from record_approval import CHECKPOINTS, STEPS, Tracker  # noqa: E402
+from record_approval import CHECKPOINTS, STEP_NUMBER, STEPS, Tracker  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / ".claude" / "skills" / "creative-run" / "SKILL.md"
-STEP_NUMBER = {"step0": 0, "step1a": 1, "step1b": 1, "step2": 2, "step3": 3, "step4": 4, "step5": 5}
 
 
 def run_order(skill_text=None):
@@ -91,6 +90,7 @@ def main(argv=None):
                   "target CPA, budget and region, proposes the product category, then runs "
                   f"python scripts/record_approval.py --project {a.project} init")
             return 0
+        print(f"(Python on this machine: {sys.executable}. Use it wherever a command below says python.)")
         print("\n".join(plan(a.project, t.load_status(), run_order())))
         return 0
     except WorkflowError as e:

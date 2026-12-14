@@ -307,7 +307,7 @@ Formats: Demo / one-take; Jewellery test; Side-by-side; Texture close-up; UGC te
 Notes app / Reddit screenshot (real, verified quote); Us vs them; Premium static.
 A new concept changes the angle, persona or core idea. An iteration changes the hook, headline,
 format, colour or model.
-Output: ad_variants (hook, Q-IDs, format, visual proof, claim-check result)
+Output: ad_variants (hook, Q-IDs, format, claim-check result; the visual proof comes from its concept's proof_id)
 
 ## Step 5: The brief
 | Field | Source |

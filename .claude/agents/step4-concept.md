@@ -38,8 +38,10 @@ power and the product can prove on screen.
    word for word. No composite or invented testimonial.
 5. `python scripts/name_ads.py --project <project>` (ad names), then `python scripts/check_claims.py --project <project>`. Fix or drop
    every variant with claim_check fail; never weaken the check.
-6. `python scripts/budget_gate.py --project <project> --count <n>`: mark the best n variants per concept
-   `"selected": true` so the total fits the budget; the rest stay as reserve.
+6. `python scripts/budget_gate.py --project <project> --count <n>` gives n, the number of ads the budget
+   covers. Mark n variants `"selected": true` in this order: one base ad per concept, then every required
+   close-call test ad, then second opening lines while n allows (see "Selecting ads to test" below).
+   The rest stay as reserve.
 
 ## Output files
 - state/<project>/ad_variants.json (status "untested")

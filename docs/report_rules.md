@@ -14,7 +14,8 @@ same change; a rule only a person can judge says "verifier". tests/test_collect.
    file", "earlier round", and no list of quotes a fix round changed, in any section.
     Checked by: precheck report_wording.
 2. What you fixed in a fix round goes in `state/<project>/fixlog_stepN.md` (one line per
-   failure: what was wrong, what you changed, which file). The verifier reads it; the
+   failure: what was wrong, what you changed, which file). A fix round is any change made because a
+   check (precheck or the verifier) failed, including precheck failures fixed before your first return. The verifier reads it; the
    reviewer's report never mentions it.
     Checked by: precheck report_wording.
 3. Changes to items the reviewer already approved come only from
@@ -109,8 +110,9 @@ same change; a rule only a person can judge says "verifier". tests/test_collect.
     hooks_ok); older quotes back insights only.
     Checked by: awareness.py, precheck opening_rules, faithful_wording.
 29. Re-running a step that was approved reopens its approval and every later step: the reviewer
-    approves the new output again.
-    Checked by: record_approval.py.
+    approves the new output again. Checker verdicts and fix logs about the old output are moved to
+    state/<project>/superseded/, so no page or skip rule reads an old PASS as a verdict on new work.
+    Checked by: record_approval.py reopen; test TestReopen.
 30. Every concept has a one-line name: Persona + Angle + Visual proof (with its format), for example
     "Mumbai commuter + Sticky humidity angle + Tissue-test demo video". Each label is short and about the
     concept's own persona, angle and proof.
