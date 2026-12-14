@@ -44,14 +44,15 @@ rather than guessing.
 | Frequency counts | Purchase relevance, product fit, differentiation scores |
 | Claim matching against the allowed list | Angles, hooks, concepts, briefs |
 | Naming-convention generation | Interpreting results |
-| Reading the Meta CSV and grouping results by tag | |
+| Reading the Meta CSV and grouping results by tag (Step 6, planned, not built) | |
 
 ### A5. Default numbers are settings, not facts
 Thresholds such as 18/25, 60+ days or a 30% hook rate are starting heuristics. Keep them in one
 settings file and tune them per brand once real data exists.
 
 ## Part B: One subagent per step
-Each step runs in its own subagent that sees only the files it needs. A fresh agent cannot carry over
+Each step runs in its own subagent (Claude Code) or its own fresh chat (other agents, see AGENTS.md)
+that sees only the files it needs. A fresh agent cannot carry over
 assumptions from earlier steps or grade its own work.
 
 | Step | Subagent | Reads | Writes |
@@ -62,7 +63,7 @@ assumptions from earlier steps or grade its own work.
 | 3 | Strategy agent | Approved insights, quotes, allowed_claims, proof_inventory | concepts |
 | 4 | Concept agent | Approved concepts, quotes, allowed_claims | ad_variants |
 | 5 | Brief agent | ad_variants and every linked ID | briefs |
-| 6 | Learning agent | Meta CSV, briefs, insights | results_by_tag, learning_log, insight statuses |
+| 6 (planned, not built yet) | Learning agent | Meta CSV, briefs, insights | results_by_tag, learning_log, insight statuses |
 | Before each checkpoint | Verifier agent | The step's output and its sources | Verification report |
 
 Rules

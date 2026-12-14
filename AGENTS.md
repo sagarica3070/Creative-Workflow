@@ -10,8 +10,10 @@ guardrails, report format. They apply to you exactly as written, whatever agent 
 `docs/workflow.md` is the full method; `docs/report_rules.md` lists every rule and its check.
 
 ## How to run it
-1. Python 3.10+ is needed (`python` or `python3`). No packages. A Firecrawl API key goes in `.env`
-   as `FIRECRAWL_API_KEY=...`; check it with `python scripts/collect.py --project P check`.
+1. First run `python scripts/doctor.py` (or `python3`, whichever exists). It checks Python 3.10+,
+   the files, write access and the Firecrawl key, and names the Python command to use for every
+   script. Fix any FAIL line before going on. No packages to install. The key goes in `.env` as
+   `FIRECRAWL_API_KEY=...`. Your terminal's working folder must be this repository's root.
 2. When the user asks to start, resume or check a run for project P, run:
 
    `python scripts/next_step.py --project P`
@@ -32,7 +34,9 @@ guardrails, report format. They apply to you exactly as written, whatever agent 
 | Firecrawl connector tools (`mcp__...firecrawl...`) | Use `python scripts/collect.py` instead (it calls the same Firecrawl API with the key in `.env`). Step 0's page: `collect.py landing`. |
 | WebFetch, browser tools | Your own web or browser tool, if you have one; only as a fallback. |
 | `/clear` | Start a new chat. All state lives in `state/P/`, so nothing is lost. |
-| "Return a 5-line summary" | Reply to the user in 5 lines or fewer. |
+| "Return to main session" / "Return a 5-line summary" (end of each step file) | Reply to the user in 5 lines or fewer; they paste it back into the chat that runs `next_step.py`, or just run `next_step.py` again there. |
+| "the orchestrator" / "this session" | The chat (or person) running `next_step.py`. |
+| `tools:` / `model:` lines at the top of a step file | Claude Code settings; ignore them. Use your normal file, terminal and Python tools. |
 
 ## Never
 - Approve a checkpoint for the user. Approvals are recorded only with

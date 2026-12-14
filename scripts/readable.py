@@ -108,7 +108,8 @@ def checked_section(cfg, step):
             if re.fullmatch(r"\d+\w?", c[0]) and len(c) >= 3:
                 out.append(f"- {c[1]}: {c[2]}")
             elif len(c) >= 2:
-                out.append(f"- {re.sub(r'^\d+\w?\.\s*', '', c[0])}: {c[1]}")
+                label = re.sub(r"^\d+\w?\.\s*", "", c[0])  # outside the f-string: Python 3.10 and 3.11
+                out.append(f"- {label}: {c[1]}")
         if not rows:
             out.append("- See " + vf.name)
     else:

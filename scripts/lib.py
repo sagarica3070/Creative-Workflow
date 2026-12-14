@@ -11,6 +11,10 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
+if sys.version_info < (3, 10):
+    sys.exit(f"This workflow needs Python 3.10 or newer; this is {sys.version.split()[0]}. "
+             "Install a newer Python and run the command again (python or python3).")
+
 # Windows consoles default to a legacy code page; print customer text (₹, emoji, curly quotes) safely.
 for _stream in (sys.stdout, sys.stderr):
     try:

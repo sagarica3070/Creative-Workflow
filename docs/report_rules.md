@@ -135,6 +135,10 @@ same change; a rule only a person can judge says "verifier". tests/test_collect.
     same quotes, and what would confirm or disprove it. Confidence and "contested" are counted by script.
     Checked by: score_insights.py (refuses missing fields, counter quotes reused as support; computes
     confidence); verifier (contradicting quotes left out, straw-man explanations); tests TestEvidenceAgainst.
+36. The workflow runs the same in any agent and on any machine with Python 3.10+: standard library only,
+    files read and written as UTF-8, scripts start each other with the same Python, no syntax newer than
+    3.10, and scripts/doctor.py run first. Every step can be reached from next_step.py alone.
+    Checked by: tests TestPortability (syntax, encoding, interpreter), TestDoctor, TestWholeRunWithoutClaude.
 
 ## Readable without AI
 15. Every checkpoint comes with a plain-language page a person can act on with no AI help: what

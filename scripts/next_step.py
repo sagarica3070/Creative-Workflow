@@ -86,8 +86,9 @@ def main(argv=None):
         cfg = load_config(project=a.project)
         t = Tracker(cfg)
         if not t.status_path.exists():
-            print(f"{a.project} has not started. Follow the 'start' command in SKILL.md: it asks the "
-                  "reviewer for brand, product, price, target CPA, budget and region, then runs "
+            print(f"{a.project} has not started. 1. Run python scripts/doctor.py and fix any FAIL line. "
+                  "2. Follow the 'start' command in SKILL.md: it asks the reviewer for brand, product, price, "
+                  "target CPA, budget and region, proposes the product category, then runs "
                   f"python scripts/record_approval.py --project {a.project} init")
             return 0
         print("\n".join(plan(a.project, t.load_status(), run_order())))

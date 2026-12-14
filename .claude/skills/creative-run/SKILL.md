@@ -15,6 +15,8 @@ state/P/approvals.json and is changed ONLY through `scripts/record_approval.py`.
 ## Commands
 
 **start P**
+0. `python scripts/doctor.py`: checks Python, files, write access and that a key exists. Fix any FAIL
+   line (it says how) before going on; use the Python command it names for every script.
 1. If projects/P/project.json is missing, or lacks any of brand, product, product_url, currency,
    target_cpa, test_budget, region: ask the user for the missing values in one message, then write
    the file (numbers as numbers; add `"cold_start": true`). Never invent a value.
@@ -47,6 +49,7 @@ Run `record_approval.py --project P approve CHECKPOINT IDS --notes "<notes>"`. I
 its output and stop. Then regenerate that step's page (`readable.py --project P --step N`) so it records the approval. If it succeeds, continue as in resume.
 
 **resume P**
+First `python scripts/doctor.py --project P`; stop on any FAIL line and show it.
 Run `record_approval.py --project P status` and act on current_step and its status:
 - not_started or running: run that step from the run order (running = interrupted; redo it).
 - awaiting_approval: show that checkpoint again (see Checkpoints) and stop.
