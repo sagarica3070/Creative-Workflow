@@ -21,6 +21,10 @@
       "face wash",
       "toner",
       "face oil"
+    ],
+    "competitor_price_band": [
+      400,
+      1500
     ]
   }
 }

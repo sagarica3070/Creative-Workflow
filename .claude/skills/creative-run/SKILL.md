@@ -24,7 +24,8 @@ state/P/approvals.json and is changed ONLY through `scripts/record_approval.py`.
    words, e.g. "vitamin C serum"), `ads_keep_pattern` (regex: an ad is about this category: the type,
    its plural and the body area or problem it is for), `ads_other_products_pattern` (regex: other
    products a competitor ad may also sell) and `product_type_terms` (products in and next to the
-   category that a quote might name). Propose these yourself from the product page and category,
+   category that a quote might name) and `competitor_price_band` ([low, high] in the project's currency:
+   the price range of comparable competitors). Propose these yourself from the product page and category,
    show them to the user in one short table, and write them; change them if the user objects.
    Scripts refuse to run Step 1 without them (lib.category).
 2. `python scripts/record_approval.py --project P init` (creates state/P/, raw/P/, run_status.json,

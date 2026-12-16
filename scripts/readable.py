@@ -150,7 +150,8 @@ def category_section(cfg):
             f"| Category name | Used in page headings and searches | {c.get('name', '-')} |",
             f"| Ads about the category | A competitor ad is kept only if it mentions one of these | {pattern_words(c.get('ads_keep_pattern'))} |",
             f"| Other products in ads | A claim about one of these (in a mixed ad) is not counted as a category claim | {pattern_words(c.get('ads_other_products_pattern'))} |",
-            f"| Product names | A quote may only be described with a product name it actually uses | {', '.join(c.get('product_type_terms') or []) or '-'} |"]
+            f"| Product names | A quote may only be described with a product name it actually uses | {', '.join(c.get('product_type_terms') or []) or '-'} |",
+            f"| Competitor price range | Research compares you with brands priced in this range ({cfg.get('currency', '')}) | {' to '.join(str(x) for x in c.get('competitor_price_band') or []) or '-'} |"]
 
 
 def page_step0(cfg, st):

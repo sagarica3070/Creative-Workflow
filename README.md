@@ -5,8 +5,12 @@ Built for Claude Code; other coding agents can run it too (see [Using other AI a
 Step 6, reading ad results to improve the next round, is planned and not built yet.
 
 You give it a product page and brand documents; it researches the whole category, finds insights, and writes briefs.
-You approve at each checkpoint. Nothing is invented: every line traces back to a customer quote,
-a product fact, or a competitor record.
+You approve at each checkpoint. Every factual claim traces back to a customer quote, a product fact
+or a competitor record. Where evidence is missing, the line is labelled an assumption and shown to you
+for review.
+
+**See what it produces:** [a worked example](examples/sample-run.md) follows one customer quote through
+every step to a finished brief (made-up product and data).
 
 Rules: [docs/workflow.md](docs/workflow.md). Agent rules: [CLAUDE.md](CLAUDE.md).
 

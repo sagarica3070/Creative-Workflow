@@ -3,3 +3,12 @@ __pycache__/
 *.pyc
 .env
 dist/
+
+# Your research and run data stay on your machine (customer quotes, results, project settings)
+/raw/*
+!/raw/.gitkeep
+/state/*
+!/state/.gitkeep
+/projects/*
+!/projects/.gitkeep
+!/projects/demo-serum/

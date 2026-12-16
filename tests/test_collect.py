@@ -11,7 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 os.environ["CREATIVE_PROJECT"] = "demo-serum"
-CAT = {"name": "liquid blush", "ads_keep_pattern": r"\bblush\b", "product_type_terms": ["blush"]}
+CAT = {"name": "liquid blush", "ads_keep_pattern": r"\bblush\b", "product_type_terms": ["blush"],
+       "competitor_price_band": [200, 600]}
 
 import collect  # noqa: E402
 import ingest_quotes  # noqa: E402
@@ -223,6 +224,31 @@ class TestScriptFixes(unittest.TestCase):
         with self.assertRaises(lib.WorkflowError) as e:
             lib.category({"_project_name": "x"})
         self.assertIn("category.name", str(e.exception))
+
+    def test_price_band_is_per_project_and_checked(self):
+        """Prices are in the project's currency, so shared settings hold none (report_rules 34)."""
+        settings = (ROOT / "settings.json").read_text(encoding="utf-8").lower()
+        self.assertNotRegex(settings, r"price|_(inr|usd|gbp|eur)\b")
+        for bad in ([600, 200], [200], "200-600"):
+            with self.assertRaises(lib.WorkflowError) as e:
+                lib.category({"_project_name": "x", "currency": "USD", "category": dict(CAT, competitor_price_band=bad)})
+            self.assertIn("competitor_price_band", str(e.exception))
+
+    def test_published_copy_ignores_user_data(self):
+        """Someone who clones the published repo cannot push their client's quotes, state or settings by accident."""
+        import shutil, subprocess
+        import publish_skill
+        if not shutil.which("git"):
+            self.skipTest("git not installed")
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(["git", "init", "-q", d], check=True)
+            Path(d, ".gitignore").write_text(publish_skill.USER_DATA_IGNORE, encoding="utf-8")
+            def ignored(rel):
+                return subprocess.run(["git", "check-ignore", "-q", "--no-index", rel], cwd=d).returncode == 0
+            for private in ("raw/acme/reviews.csv", "state/acme/quotes.json", "projects/acme/project.json"):
+                self.assertTrue(ignored(private), private)
+            for shared in ("raw/.gitkeep", "state/.gitkeep", "projects/.gitkeep", "projects/demo-serum/project.json"):
+                self.assertFalse(ignored(shared), shared)
 
     def test_no_category_words_in_shared_code(self):
         """Category words belong in project.json, not in scripts, settings or step rules (report_rules 34)."""

@@ -97,18 +97,24 @@ def load_config(root=ROOT, project=None):
     return cfg
 
 
-CATEGORY_REQUIRED = ("name", "ads_keep_pattern", "product_type_terms")
+CATEGORY_REQUIRED = ("name", "ads_keep_pattern", "product_type_terms", "competitor_price_band")
 
 
 def category(cfg):
     """The product category's own words, from project.json "category" (never from settings.json):
     name, ads_keep_pattern (regex: an ad is about this category), ads_other_products_pattern (optional
-    regex: other products an ad may also sell), product_type_terms (products a quote may name)."""
+    regex: other products an ad may also sell), product_type_terms (products a quote may name),
+    competitor_price_band ([low, high] in the project's currency: which competitors count as comparable)."""
     c = cfg.get("category") or {}
     missing = [f for f in CATEGORY_REQUIRED if not c.get(f)]
     if missing:
         raise WorkflowError(f"projects/{cfg.get('_project_name', '<project>')}/project.json needs category."
                             f"{missing[0]} (set at /creative-run start; see SKILL.md)")
+    band = c["competitor_price_band"]
+    if not (isinstance(band, list) and len(band) == 2 and all(isinstance(x, (int, float)) for x in band)
+            and 0 <= band[0] < band[1]):
+        raise WorkflowError(f"projects/{cfg.get('_project_name', '<project>')}/project.json category."
+                            f"competitor_price_band must be [low, high] in {cfg.get('currency', 'the project currency')}")
     return c
 
 

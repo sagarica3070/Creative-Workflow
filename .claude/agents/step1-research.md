@@ -33,7 +33,7 @@ Part A (source plan, then STOP):
    hook wording and a reality check. Aim for about settings.research_mix.own_product_share of quotes
    from own reviews, the rest from the category:
    - competitors: settings.research_mix.competitor_brands (4-5) DIFFERENT brands in
-     competitor_price_band_inr, never one brand standing in for the category;
+     the project's category.competitor_price_band (in its currency), never one brand standing in for the category;
    - adjacent formats (for a liquid product: powder and cream buyers): their reasons for not
      switching are the objections ads must answer;
    - forums by problem topic (e.g. "<category> oily skin", "<category> fades", "<category> dusky skin"),

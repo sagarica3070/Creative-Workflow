@@ -129,10 +129,11 @@ same change; a rule only a person can judge says "verifier". tests/test_collect.
     scripts/next_step.py, which reads the run order from SKILL.md, so the two cannot differ. The verifier
     always runs in a new chat or subagent, and checkpoints are never approved for the user.
     Checked by: tests TestNextStep (every step and agent file covered, verifier in a new chat, no self-approval).
-34. Category words (the competitor-ads filter, product names a quote may use) are set per project in
-    project.json "category", never in shared settings, scripts or step rules, so any product category works.
-    Checked by: lib.category (scripts and validate_state --step 1+ stop when a field is missing); test
-    test_no_category_words_in_shared_code.
+34. Category words (the competitor-ads filter, product names a quote may use) and the competitor price
+    range (in the project's currency) are set per project in project.json "category", never in shared
+    settings, scripts or step rules, so any product category and any currency works.
+    Checked by: lib.category (scripts and validate_state --step 1+ stop when a field is missing or the price
+    range is not [low, high]); tests test_no_category_words_in_shared_code, test_price_band_is_per_project_and_checked.
 35. Every insight shows the evidence against it: quotes that point the other way, other readings of the
     same quotes, and what would confirm or disprove it. Confidence and "contested" are counted by script.
     Checked by: score_insights.py (refuses missing fields, counter quotes reused as support; computes
@@ -141,6 +142,9 @@ same change; a rule only a person can judge says "verifier". tests/test_collect.
     files read and written as UTF-8, scripts start each other with the same Python, no syntax newer than
     3.10, and scripts/doctor.py run first. Every step can be reached from next_step.py alone.
     Checked by: tests TestPortability (syntax, encoding, interpreter), TestDoctor, TestWholeRunWithoutClaude.
+37. The published copy ignores raw/, state/ and every project except the demo, so whoever clones it and
+    runs it for a client cannot push that client's data by accident.
+    Checked by: publish_skill.py (adds the rules to the published .gitignore); test test_published_copy_ignores_user_data.
 
 ## Readable without AI
 15. Every checkpoint comes with a plain-language page a person can act on with no AI help: what

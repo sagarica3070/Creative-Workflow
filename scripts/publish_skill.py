@@ -40,6 +40,18 @@ def private_names():
         names |= {f.parent.name} | {str(cfg.get(k, "")) for k in ("brand", "product")}
     return {n.lower() for n in names if len(n) >= 4}
 KEEP_DIRS = ["projects", "state", "raw"]  # published empty, so the layout is there
+# Added to the published .gitignore: whoever clones it and runs the workflow for a client must not push
+# that client's quotes, state or settings by accident. (This private repo keeps tracking its own projects.)
+USER_DATA_IGNORE = """
+# Your research and run data stay on your machine (customer quotes, results, project settings)
+/raw/*
+!/raw/.gitkeep
+/state/*
+!/state/.gitkeep
+/projects/*
+!/projects/.gitkeep
+!/projects/demo-serum/
+"""
 SKIP = {"__pycache__", ".pytest_cache"}
 SECRET = re.compile(r"fc-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|github_pat_\w{20,}")  # real-looking keys only
 
@@ -109,6 +121,8 @@ def main():
     for d in KEEP_DIRS:
         (out / d).mkdir(exist_ok=True)
         (out / d / ".gitkeep").touch()
+    gi = out / ".gitignore"
+    gi.write_text(gi.read_text(encoding="utf-8").rstrip("\n") + "\n" + USER_DATA_IGNORE, encoding="utf-8")
     if leaks:
         sys.exit(f"publish_skill: possible secret or real project data in {leaks}; nothing committed")
 
